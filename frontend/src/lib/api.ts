@@ -71,11 +71,11 @@ export const api = {
   },
 
   /**
-   * Simulate a What-If scenario with parameter perturbations.
+   * Simulate a What-If scenario with parameter adjustments.
    */
   async simulateWhatIf(
     baseline: Record<string, any>,
-    perturbations: Record<string, any>
+    adjustments: Record<string, any>
   ): Promise<WhatIfResponse> {
     const res = await fetch(`${BASE_URL}/api/v1/what-if`, {
       method: 'POST',
@@ -84,7 +84,7 @@ export const api = {
       },
       body: JSON.stringify({
         baseline,
-        perturbations,
+        adjustments,
       }),
     });
     return handleResponse<WhatIfResponse>(res);

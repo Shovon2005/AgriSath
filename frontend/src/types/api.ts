@@ -4,119 +4,197 @@ export type { FarmInputs };
 export interface ProbabilityItem {
   crop: string;
   probability: number;
+  percentage?: number;
+  rank?: number;
 }
 
 export interface FeatureImportanceItem {
   feature: string;
+  raw_name?: string;
+  shap_value?: number;
   importance: number;
+  impact_percentage?: number;
   direction?: 'positive' | 'negative' | 'neutral';
-  explanation?: string;
+  narrative?: string;
+}
+
+export interface ShapWaterfallStep {
+  feature: string;
+  shap_value: number;
+  delta: number;
+  formatted_delta: string;
+  start: number;
+  end: number;
+  direction: 'positive' | 'negative';
 }
 
 export interface ShapWaterfall {
   base_value: number;
-  prediction_value: number;
-  driving_factors: {
-    feature: string;
-    value: number | string;
-    contribution: number;
-    direction: 'positive' | 'negative';
-  }[];
+  final_value: number;
+  prediction_probability?: number;
+  confidence_pct?: number;
+  steps: ShapWaterfallStep[];
+  natural_language_explanation?: string;
+  svg_plot?: string;
+}
+
+export interface CropComparisonRow {
+  rank: number;
+  crop: string;
+  crop_id?: string;
+  display_name?: string;
+  category?: string;
+  confidence: number;
+  season?: string;
+  season_fit?: string;
+  water_demand?: string;
+  soil_fit?: string;
+  ideal_soils?: string;
+  ph_range?: string;
+  ph_fit?: string;
+  thermal_fit?: string;
+  temp_range?: string;
+  growth_duration?: string;
+  yield_potential?: string;
+  key_advantage?: string;
+}
+
+export interface CropComparisonMatrix {
+  items: CropComparisonRow[];
+  comparison_rows: CropComparisonRow[];
+  summary: string;
+  primary_crop: string;
+  top_three: string[];
 }
 
 export interface PredictionResult {
   recommended_crop: string;
   confidence: number;
   probabilities: ProbabilityItem[];
+  top_three?: ProbabilityItem[];
   important_features: FeatureImportanceItem[];
-  top_3_crops?: {
-    rank: number;
-    crop: string;
-    confidence: number;
-    suitability_score?: number;
-    water_match?: string;
-    season_alignment?: string;
-    yield_potential?: string;
-    growth_duration_days?: number;
-  }[];
   waterfall?: ShapWaterfall;
-  comparison_matrix?: {
-    crops: string[];
-    attributes: {
-      name: string;
-      values: Record<string, string | number>;
-    }[];
-  };
+  explanation_narrative?: string;
+  input_data?: Record<string, any>;
+}
+
+export interface NutrientAnalysisItem {
+  value: number;
+  status: string;
+  unit: string;
 }
 
 export interface SoilHealthResult {
-  fertility_class: 'High' | 'Medium' | 'Low';
-  soil_score: number;
   status: string;
-  ph_status: string;
-  ph_recommendation: string;
-  organic_carbon_status: string;
-  salinity_hazard: string;
+  fertility_class: 'High' | 'Medium' | 'Low';
+  score: number;
+  ph: number;
+  organic_matter: number;
+  organic_carbon: number;
+  electrical_conductivity: number;
+  soil_texture: string;
   deficiencies: string[];
   excesses: string[];
-  improvement_actions: string[];
+  nutrients_analysis?: {
+    nitrogen?: NutrientAnalysisItem;
+    phosphorus?: NutrientAnalysisItem;
+    potassium?: NutrientAnalysisItem;
+    ph?: NutrientAnalysisItem;
+    electrical_conductivity?: NutrientAnalysisItem;
+    organic_carbon?: NutrientAnalysisItem;
+  };
+  issues: string[];
+  corrective_actions: string[];
 }
 
 export interface IrrigationResult {
-  irrigation_required: string;
   priority: 'High' | 'Medium' | 'Low';
-  daily_water_requirement_mm: number;
-  total_farm_litres: number;
-  total_cubic_meters: number;
+  irrigation_required: string;
+  is_required?: boolean;
   next_irrigation_time: string;
-  recommendations: string[];
-  rainfall_postponed?: boolean;
+  daily_water_requirement_mm: number;
+  daily_water_litres?: number;
+  daily_water_m3?: number;
+  recommended_irrigation_depth_mm?: number;
+  water_quantity_litres: number;
+  water_quantity_m3: number;
+  farm_area_ha?: number;
+  expected_rainfall_24h?: number;
+  rainfall_suppressed?: boolean;
+  crop_coefficient_kc?: number;
+  message?: string;
+  soil_moisture?: number;
+  evapotranspiration_risk?: string;
+  crop_water_demand?: string;
+  recommended_actions: string[];
 }
 
 export interface CommercialFertilizers {
   urea_kg_ha: number;
   dap_kg_ha: number;
+  ssp_kg_ha?: number;
   mop_kg_ha: number;
-  urea_bags_farm?: number;
-  dap_bags_farm?: number;
-  mop_bags_farm?: number;
+}
+
+export interface TotalFarmFertilizers {
+  urea_kg: number;
+  urea_bags_50kg: number;
+  dap_kg: number;
+  dap_bags_50kg: number;
+  ssp_kg?: number;
+  ssp_bags_50kg?: number;
+  mop_kg: number;
+  mop_bags_50kg: number;
+}
+
+export interface OrganicAlternatives {
+  compost_fym_tonnes: number;
+  vermicompost_tonnes: number;
+  neem_cake_kg: number;
+  biofertilizer: string;
+  soil_conditioning: string;
 }
 
 export interface FertilizerResult {
-  commercial_fertilizers: CommercialFertilizers;
-  target_deficits: {
-    N_deficit_kg_ha: number;
-    P_deficit_kg_ha: number;
-    K_deficit_kg_ha: number;
-  };
-  schedule_splits: {
-    basal: Record<string, number>;
-    vegetative: Record<string, number>;
-    flowering: Record<string, number>;
-  };
-  organic_alternatives: string[];
+  crop?: string;
   recommendations: string[];
+  soil_npk?: Record<string, number>;
+  target_npk?: Record<string, number>;
+  deficits: {
+    N: number;
+    P: number;
+    K: number;
+  };
+  commercial_fertilizers: CommercialFertilizers;
+  farm_area_ha?: number;
+  commercial_bag_weight_kg?: number;
+  total_farm_requirements?: TotalFarmFertilizers;
+  organic_alternatives?: OrganicAlternatives;
+  application_schedule?: string[];
+}
+
+export interface RiskMatrixItem {
+  hazard: string;
+  level: 'High' | 'Medium' | 'Low';
+  impact: string;
+  mitigation: string;
 }
 
 export interface HazardRiskResult {
-  overall_risk_level: 'High' | 'Medium' | 'Low';
-  active_hazards: {
-    hazard: string;
-    severity: 'High' | 'Medium' | 'Low';
-    trigger: string;
-    mitigation: string;
-  }[];
-  risks?: string[];
-  recommendations?: string[];
+  overall_risk_level: 'Critical' | 'Elevated' | 'Normal' | 'High' | 'Medium' | 'Low';
+  risks: string[];
+  risk_matrix: RiskMatrixItem[];
+  high_risk_count?: number;
 }
 
 export interface AdvisoryResult {
   crop_name: string;
+  crop_profile?: Record<string, any>;
   soil: SoilHealthResult;
   irrigation: IrrigationResult;
   fertilizer: FertilizerResult;
-  hazards?: HazardRiskResult;
-  risks?: HazardRiskResult;
+  risks: HazardRiskResult;
+  crop_comparison?: CropComparisonMatrix;
 }
 
 export interface PredictResponse {
@@ -130,28 +208,44 @@ export interface PredictResponse {
   details?: Record<string, string>;
 }
 
-export interface WhatIfResponse {
-  status: 'success' | 'error';
-  baseline_prediction: {
-    crop: string;
-    confidence: number;
-  };
-  simulated_prediction: {
-    crop: string;
-    confidence: number;
-    probabilities: ProbabilityItem[];
-  };
-  crop_changed: boolean;
-  confidence_delta: number;
-  top_feature_changes: {
-    feature: string;
+export interface WhatIfProbabilityShift {
+  crop: string;
+  baseline_percentage: number;
+  simulated_percentage: number;
+  shift_percentage: number;
+  direction: 'positive' | 'negative' | 'neutral';
+}
+
+export interface WhatIfSimulationResult {
+  baseline_crop: string;
+  baseline_confidence: number;
+  simulated_crop: string;
+  simulated_confidence: number;
+  recommendation_changed: boolean;
+  changes_applied: {
+    field: string;
     old_value: any;
     new_value: any;
+    delta: number;
   }[];
+  probability_shifts: WhatIfProbabilityShift[];
+  insight_summary: string;
+  baseline_prediction?: PredictionResult;
+  simulated_prediction?: PredictionResult;
+}
+
+export interface WhatIfResponse {
+  status: 'success' | 'error';
+  simulation: WhatIfSimulationResult;
+  error?: string;
+  message?: string;
 }
 
 export interface WeatherData {
+  status?: string;
   location: string;
+  latitude?: number;
+  longitude?: number;
   temperature: number;
   humidity: number;
   rainfall: number;
@@ -178,11 +272,49 @@ export interface HistoryRecord {
   soil_score: number;
   irrigation_priority: 'High' | 'Medium' | 'Low';
   inputs?: Record<string, any>;
-  advisory_summary?: Record<string, any>;
+  advisory_summary?: {
+    soil_score?: number;
+    irrigation_priority?: string;
+    irrigation_litres?: number;
+    fertilizer?: string[];
+    risks?: string[];
+    soil_details?: {
+      status?: string;
+      fertility_class?: string;
+      score?: number;
+      ph?: number;
+      electrical_conductivity?: number;
+      organic_carbon?: number;
+      organic_matter?: number;
+      soil_texture?: string;
+      deficiencies?: string[];
+      excesses?: string[];
+      corrective_actions?: string[];
+    };
+    irrigation_details?: {
+      priority?: string;
+      irrigation_required?: string;
+      next_irrigation_time?: string;
+      daily_water_requirement_mm?: number;
+      water_quantity_litres?: number;
+      water_quantity_m3?: number;
+      recommended_actions?: string[];
+    };
+    fertilizer_details?: {
+      recommendations?: string[];
+      commercial_fertilizers?: CommercialFertilizers;
+      total_farm_requirements?: TotalFarmFertilizers;
+      organic_alternatives?: OrganicAlternatives;
+      application_schedule?: string[];
+      deficits?: Record<string, number>;
+    };
+    crop_comparison?: CropComparisonMatrix;
+  };
 }
 
 export interface HistoryResponse {
   status: 'success' | 'error';
   history: HistoryRecord[];
-  total: number;
+  count?: number;
+  total?: number;
 }

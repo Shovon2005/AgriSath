@@ -154,6 +154,13 @@ function HomePageContent() {
       }
     }
 
+    // Backend requires organic_matter unless organic_carbon is supplied (OM = 1.724 * OC)
+    const hasOm = formData.organic_matter !== undefined && formData.organic_matter !== null && String(formData.organic_matter) !== '';
+    const hasOc = formData.organic_carbon !== undefined && formData.organic_carbon !== null && String(formData.organic_carbon) !== '';
+    if (!hasOm && !hasOc) {
+      newErrors.organic_matter = 'Required (or enter OC)';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };

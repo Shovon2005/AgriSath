@@ -5,7 +5,7 @@ import { Sliders, RefreshCw } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { WhatIfResponse } from '@/types/api';
+import { WhatIfSimulationResult } from '@/types/api';
 import { api } from '@/lib/api';
 
 interface WhatIfSimulatorProps {
@@ -13,32 +13,41 @@ interface WhatIfSimulatorProps {
   currentCrop: string;
 }
 
+function normalizeSoilLabel(raw: any): 'Clay' | 'Loamy' | 'Sandy' {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === '1' || s === 'clay') return 'Clay';
+  if (s === '3' || s === 'sandy') return 'Sandy';
+  return 'Loamy';
+}
+
 export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulatorProps) {
-  const [testRainfall, setTestRainfall] = useState<number>(baselineInputs.rainfall || 150);
-  const [testTemperature, setTestTemperature] = useState<number>(baselineInputs.temperature || 25);
-  const [testN, setTestN] = useState<number>(baselineInputs.N || 90);
-  const [testSoilType, setTestSoilType] = useState<string>(baselineInputs.soil_type || 'Clay');
+  const [testRainfall, setTestRainfall] = useState<number>(Number(baselineInputs.rainfall ?? 150));
+  const [testTemperature, setTestTemperature] = useState<number>(Number(baselineInputs.temperature ?? 25));
+  const [testN, setTestN] = useState<number>(Number(baselineInputs.N ?? 90));
+  const [testSoilType, setTestSoilType] = useState<string>(
+    normalizeSoilLabel(baselineInputs.soil_type_label ?? baselineInputs.soil_type)
+  );
 
   const [isLoading, setIsLoading] = useState(false);
-  const [simulationResult, setSimulationResult] = useState<WhatIfResponse | null>(null);
+  const [simulationResult, setSimulationResult] = useState<WhatIfSimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleSimulate = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const perturbations: Record<string, any> = {
+      const adjustments: Record<string, any> = {
         rainfall: Number(testRainfall),
         temperature: Number(testTemperature),
         N: Number(testN),
         soil_type: testSoilType,
       };
 
-      const res = await api.simulateWhatIf(baselineInputs, perturbations);
-      if (res.status === 'success') {
-        setSimulationResult(res);
+      const res = await api.simulateWhatIf(baselineInputs, adjustments);
+      if (res.status === 'success' && res.simulation) {
+        setSimulationResult(res.simulation);
       } else {
-        setError('Simulation failed.');
+        setError(res.message || 'Simulation failed.');
       }
     } catch (err: any) {
       setError(err.message || 'Simulation error.');
@@ -46,6 +55,10 @@ export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulator
       setIsLoading(false);
     }
   };
+
+  const confidenceDelta = simulationResult
+    ? Number((simulationResult.simulated_confidence - simulationResult.baseline_confidence).toFixed(1))
+    : 0;
 
   return (
     <Card className="border-indigo-100">
@@ -67,7 +80,7 @@ export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulator
           <div>
             <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
               <span>Rainfall: {testRainfall} mm</span>
-              <span className="text-slate-400 font-normal">Baseline: {baselineInputs.rainfall} mm</span>
+              <span className="text-slate-400 font-normal">Baseline: {baselineInputs.rainfall ?? '—'} mm</span>
             </div>
             <input
               type="range"
@@ -83,7 +96,7 @@ export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulator
           <div>
             <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
               <span>Temperature: {testTemperature} °C</span>
-              <span className="text-slate-400 font-normal">Baseline: {baselineInputs.temperature} °C</span>
+              <span className="text-slate-400 font-normal">Baseline: {baselineInputs.temperature ?? '—'} °C</span>
             </div>
             <input
               type="range"
@@ -99,7 +112,7 @@ export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulator
           <div>
             <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
               <span>Nitrogen (N): {testN} mg/kg</span>
-              <span className="text-slate-400 font-normal">Baseline: {baselineInputs.N} mg/kg</span>
+              <span className="text-slate-400 font-normal">Baseline: {baselineInputs.N ?? '—'} mg/kg</span>
             </div>
             <input
               type="range"
@@ -155,26 +168,57 @@ export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulator
                   <div>
                     <span className="text-xs text-slate-400 font-semibold block">Simulated Crop</span>
                     <span className="text-xl font-black capitalize text-slate-900">
-                      {simulationResult.simulated_prediction.crop}
+                      {simulationResult.simulated_crop} ({simulationResult.simulated_confidence.toFixed(1)}%)
                     </span>
                   </div>
                   <Badge
-                    variant={simulationResult.crop_changed ? 'alert' : 'high'}
+                    variant={simulationResult.recommendation_changed ? 'alert' : 'high'}
                   >
-                    {simulationResult.crop_changed ? 'Crop Changed' : 'Optimal Stable'}
+                    {simulationResult.recommendation_changed ? 'Crop Changed' : 'Optimal Stable'}
                   </Badge>
                 </div>
 
                 <div className="flex justify-between items-center text-xs text-slate-600 px-1">
-                  <span>Confidence Impact:</span>
-                  <span className={`font-black text-sm ${simulationResult.confidence_delta >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
-                    {simulationResult.confidence_delta >= 0 ? `+${simulationResult.confidence_delta.toFixed(1)}%` : `${simulationResult.confidence_delta.toFixed(1)}%`}
+                  <span>Confidence Impact vs Baseline ({simulationResult.baseline_crop}):</span>
+                  <span className={`font-black text-sm ${confidenceDelta >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                    {confidenceDelta >= 0 ? `+${confidenceDelta.toFixed(1)}%` : `${confidenceDelta.toFixed(1)}%`}
                   </span>
                 </div>
 
-                {simulationResult.crop_changed && (
-                  <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                    💡 Threshold exceeded: Transitioned from <strong>{currentCrop}</strong> to <strong>{simulationResult.simulated_prediction.crop}</strong> due to perturbed soil/climatic thresholds.
+                {simulationResult.insight_summary && (
+                  <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-950 text-xs leading-relaxed">
+                    {simulationResult.recommendation_changed
+                      ? `Threshold exceeded from ${currentCrop}: ${simulationResult.insight_summary}`
+                      : simulationResult.insight_summary}
+                  </div>
+                )}
+
+                {simulationResult.probability_shifts && simulationResult.probability_shifts.length > 0 && (
+                  <div className="pt-1 space-y-1.5">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                      Top Probability Shifts
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {simulationResult.probability_shifts.slice(0, 4).map((shift) => (
+                        <div
+                          key={shift.crop}
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between text-xs"
+                        >
+                          <span className="font-bold text-slate-700 truncate">{shift.crop}</span>
+                          <span
+                            className={`font-extrabold ${
+                              shift.shift_percentage > 0
+                                ? 'text-emerald-700'
+                                : shift.shift_percentage < 0
+                                ? 'text-rose-600'
+                                : 'text-slate-500'
+                            }`}
+                          >
+                            {shift.shift_percentage > 0 ? `+${shift.shift_percentage}%` : `${shift.shift_percentage}%`}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>

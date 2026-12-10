@@ -253,7 +253,7 @@ def what_if():
         }), 400
 
     baseline = payload.get("baseline") or payload
-    adjustments = payload.get("adjustments") or payload.get("modifications") or {}
+    adjustments = payload.get("adjustments") or payload.get("modifications") or payload.get("perturbations") or {}
 
     try:
         result = simulate_what_if(baseline, adjustments)

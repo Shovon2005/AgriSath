@@ -19,29 +19,40 @@ interface ShapWaterfallChartProps {
   cropName: string;
   importantFeatures?: FeatureImportanceItem[];
   waterfall?: ShapWaterfall;
+  explanationNarrative?: string;
 }
 
 export function ShapWaterfallChart({
   cropName,
   importantFeatures = [],
   waterfall,
+  explanationNarrative,
 }: ShapWaterfallChartProps) {
-  // Use waterfall driving factors if available, or fall back to important_features
-  const chartData = (waterfall?.driving_factors || []).length > 0
-    ? waterfall!.driving_factors.map((f) => ({
-        name: f.feature,
-        value: parseFloat(Number(f.contribution).toFixed(3)),
-        direction: f.direction,
-        raw: `${f.value}`,
-      }))
-    : importantFeatures.map((f) => ({
-        name: f.feature,
-        value: parseFloat(Number(f.importance).toFixed(3)),
-        direction: f.direction || (f.importance >= 0 ? 'positive' : 'negative'),
-        raw: '',
-      }));
+  const steps = waterfall?.steps || [];
+
+  // Use waterfall steps if available, or fall back to important_features (preferring signed shap_value)
+  const chartData = steps.length > 0
+    ? steps
+        .filter((s) => !s.feature.startsWith('Other '))
+        .map((s) => ({
+          name: s.feature,
+          value: parseFloat(Number(s.delta ?? s.shap_value ?? 0).toFixed(4)),
+          direction: s.direction,
+          raw: s.formatted_delta || '',
+        }))
+    : importantFeatures.map((f) => {
+        const signed = f.shap_value !== undefined ? Number(f.shap_value) : Number(f.importance);
+        return {
+          name: f.feature,
+          value: parseFloat(signed.toFixed(4)),
+          direction: f.direction || (signed >= 0 ? 'positive' : 'negative'),
+          raw: f.impact_percentage !== undefined ? `${f.impact_percentage}% weight` : '',
+        };
+      });
 
   if (chartData.length === 0) return null;
+
+  const narrativeText = waterfall?.natural_language_explanation || explanationNarrative;
 
   return (
     <Card className="border-emerald-100">
@@ -57,6 +68,12 @@ export function ShapWaterfallChart({
         }
       />
 
+      {narrativeText && (
+        <div className="mb-5 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs sm:text-sm text-emerald-950 font-medium leading-relaxed">
+          {narrativeText}
+        </div>
+      )}
+
       <div className="flex flex-col lg:flex-row gap-6 items-center">
         {/* Recharts Bar Chart */}
         <div className="w-full lg:w-3/5 h-64">
@@ -67,7 +84,7 @@ export function ShapWaterfallChart({
               margin={{ top: 5, right: 30, left: 60, bottom: 5 }}
             >
               <XAxis type="number" domain={['auto', 'auto']} tick={{ fontSize: 11 }} />
-              <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fontWeight: 600 }} />
+              <YAxis dataKey="name" type="category" width={140} tick={{ fontSize: 11, fontWeight: 600 }} />
               <Tooltip
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
@@ -75,8 +92,8 @@ export function ShapWaterfallChart({
                     return (
                       <div className="bg-slate-900 text-white p-2.5 rounded-lg text-xs shadow-lg">
                         <strong className="block mb-1">{d.name}</strong>
-                        <div>Contribution: <span className="font-bold">{d.value > 0 ? `+${d.value}` : d.value}</span></div>
-                        {d.raw && <div>Input Value: <span className="text-emerald-300 font-bold">{d.raw}</span></div>}
+                        <div>SHAP Contribution: <span className="font-bold">{d.value > 0 ? `+${d.value}` : d.value}</span></div>
+                        {d.raw && <div>Delta: <span className="text-emerald-300 font-bold">{d.raw}</span></div>}
                       </div>
                     );
                   }
@@ -88,7 +105,7 @@ export function ShapWaterfallChart({
                 {chartData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
-                    fill={entry.direction === 'positive' || entry.value >= 0 ? '#16a34a' : '#ef4444'}
+                    fill={entry.direction === 'negative' || entry.value < 0 ? '#ef4444' : '#16a34a'}
                   />
                 ))}
               </Bar>
@@ -115,7 +132,7 @@ export function ShapWaterfallChart({
                   )}
                   <div>
                     <span className="font-bold text-slate-800 block">{item.name}</span>
-                    {item.raw && <span className="text-[11px] text-slate-500">Value: {item.raw}</span>}
+                    {item.raw && <span className="text-[11px] text-slate-500">Impact: {item.raw}</span>}
                   </div>
                 </div>
                 <span

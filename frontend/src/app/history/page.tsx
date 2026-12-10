@@ -420,16 +420,33 @@ export default function HistoryPage() {
                     <AlertCircle className="w-4 h-4 text-agri-600" />
                     Agronomic Strategy Summary
                   </h4>
-                  <div className="text-slate-600 space-y-1">
-                    {selectedRecord.advisory_summary.soil_recommendation && (
-                      <p><strong>Soil:</strong> {selectedRecord.advisory_summary.soil_recommendation}</p>
+                  <div className="text-slate-600 space-y-1.5">
+                    {selectedRecord.advisory_summary.soil_details && (
+                      <p>
+                        <strong>Soil ({selectedRecord.advisory_summary.soil_details.status}):</strong>{' '}
+                        {selectedRecord.advisory_summary.soil_details.corrective_actions?.[0] ||
+                          `pH ${selectedRecord.advisory_summary.soil_details.ph}, EC ${selectedRecord.advisory_summary.soil_details.electrical_conductivity} dS/m`}
+                      </p>
                     )}
-                    {selectedRecord.advisory_summary.irrigation_advice && (
-                      <p><strong>Irrigation:</strong> {selectedRecord.advisory_summary.irrigation_advice}</p>
+                    {selectedRecord.advisory_summary.irrigation_details && (
+                      <p>
+                        <strong>Irrigation ({selectedRecord.advisory_summary.irrigation_details.priority} Priority):</strong>{' '}
+                        {selectedRecord.advisory_summary.irrigation_details.next_irrigation_time} —{' '}
+                        {(selectedRecord.advisory_summary.irrigation_details.water_quantity_litres ?? 0).toLocaleString()} L
+                      </p>
                     )}
-                    {selectedRecord.advisory_summary.fertilizer_recommendation && (
-                      <p><strong>Fertilizer:</strong> {selectedRecord.advisory_summary.fertilizer_recommendation}</p>
-                    )}
+                    {selectedRecord.advisory_summary.fertilizer &&
+                      selectedRecord.advisory_summary.fertilizer.length > 0 && (
+                        <p>
+                          <strong>Fertilizer:</strong> {selectedRecord.advisory_summary.fertilizer.join(' ')}
+                        </p>
+                      )}
+                    {selectedRecord.advisory_summary.risks &&
+                      selectedRecord.advisory_summary.risks.length > 0 && (
+                        <p>
+                          <strong>Risks:</strong> {selectedRecord.advisory_summary.risks.join(' ')}
+                        </p>
+                      )}
                   </div>
                 </div>
               )}

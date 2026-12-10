@@ -45,7 +45,14 @@ export default function ResultPage() {
   const handleDownloadPdf = async () => {
     setIsDownloadingPdf(true);
     try {
-      await api.downloadReportPdf(inputs, `agrisathi_advisory_${data?.prediction?.recommended_crop || 'crop'}.pdf`);
+      const pdfPayload =
+        Object.keys(inputs).length > 0
+          ? inputs
+          : data?.sanitized_inputs || data?.prediction?.input_data || {};
+      await api.downloadReportPdf(
+        pdfPayload,
+        `agrisathi_advisory_${data?.prediction?.recommended_crop || 'crop'}.pdf`
+      );
     } catch (err: any) {
       alert(`Download failed: ${err.message}`);
     } finally {
@@ -76,7 +83,17 @@ export default function ResultPage() {
   const soil = advisory?.soil;
   const irrigation = advisory?.irrigation;
   const fertilizer = advisory?.fertilizer;
-  const hazards = advisory?.hazards || advisory?.risks;
+  const risks = advisory?.risks;
+  const comparisonRows = advisory?.crop_comparison?.comparison_rows || [];
+  const topThreeFallback = prediction.top_three || [];
+  const whatIfBaseline =
+    Object.keys(inputs).length > 0
+      ? inputs
+      : data.sanitized_inputs || prediction.input_data || {};
+
+  const phStatus = soil?.nutrients_analysis?.ph?.status || soil?.status || 'Optimal';
+  const ecStatus = soil?.nutrients_analysis?.electrical_conductivity?.status || 'Normal';
+  const ocStatus = soil?.nutrients_analysis?.organic_carbon?.status || 'Normal';
 
   return (
     <div className="flex flex-col gap-8 pb-12">
@@ -134,13 +151,16 @@ export default function ResultPage() {
       </div>
 
       {/* Top-3 Crop Suitability Comparison Matrix */}
-      {prediction.top_3_crops && prediction.top_3_crops.length > 0 && (
+      {(comparisonRows.length > 0 || topThreeFallback.length > 0) && (
         <Card className="border-slate-200">
           <CardHeader
             icon={<Layers className="w-5 h-5" />}
             iconBgClass="bg-emerald-100 text-emerald-800"
             title="Top-3 Crop Recommendations Comparison"
-            subtitle="Multi-attribute suitability ranking against farm agro-climatic envelopes"
+            subtitle={
+              advisory?.crop_comparison?.summary ||
+              'Multi-attribute suitability ranking against farm agro-climatic envelopes'
+            }
           />
 
           <div className="overflow-x-auto">
@@ -150,37 +170,79 @@ export default function ResultPage() {
                   <th className="py-3.5 px-4">Rank</th>
                   <th className="py-3.5 px-4">Crop Candidate</th>
                   <th className="py-3.5 px-4">AI Confidence</th>
-                  <th className="py-3.5 px-4">Suitability Score</th>
-                  <th className="py-3.5 px-4">Water Requirement</th>
+                  <th className="py-3.5 px-4">Water Demand</th>
+                  <th className="py-3.5 px-4">Soil Fit</th>
+                  <th className="py-3.5 px-4">pH Fit</th>
                   <th className="py-3.5 px-4">Season Alignment</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
-                {prediction.top_3_crops.map((c, i) => (
-                  <tr key={c.crop} className={i === 0 ? 'bg-emerald-50/40' : 'hover:bg-slate-50/60'}>
-                    <td className="py-3.5 px-4">
-                      <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full font-bold text-xs ${i === 0 ? 'bg-agri-700 text-white' : 'bg-slate-200 text-slate-700'}`}>
-                        #{c.rank || i + 1}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 font-bold text-slate-900 capitalize flex items-center gap-2">
-                      <Sprout className="w-4 h-4 text-emerald-600" />
-                      <span>{c.crop}</span>
-                    </td>
-                    <td className="py-3.5 px-4 font-extrabold text-agri-800">
-                      {c.confidence.toFixed(1)}%
-                    </td>
-                    <td className="py-3.5 px-4">
-                      {c.suitability_score ? `${c.suitability_score}/100` : '-'}
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-600">
-                      {c.water_match || 'Medium'}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <Badge variant="high">Aligned</Badge>
-                    </td>
-                  </tr>
-                ))}
+                {comparisonRows.length > 0
+                  ? comparisonRows.map((c, i) => (
+                      <tr key={c.crop} className={i === 0 ? 'bg-emerald-50/40' : 'hover:bg-slate-50/60'}>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full font-bold text-xs ${
+                              i === 0 ? 'bg-agri-700 text-white' : 'bg-slate-200 text-slate-700'
+                            }`}
+                          >
+                            #{c.rank || i + 1}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 font-bold text-slate-900 capitalize">
+                          <div className="flex items-center gap-2">
+                            <Sprout className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>{c.display_name || c.crop}</span>
+                          </div>
+                          {c.yield_potential && (
+                            <span className="text-[11px] font-normal text-slate-500 block pl-6">
+                              Yield: {c.yield_potential}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 font-extrabold text-agri-800">
+                          {c.confidence.toFixed(1)}%
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-600">{c.water_demand || 'Medium'}</td>
+                        <td className="py-3.5 px-4">
+                          <Badge variant={c.soil_fit === 'Optimal' ? 'high' : 'medium'}>
+                            {c.soil_fit || 'Moderate'}
+                          </Badge>
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-slate-600">{c.ph_fit || c.ph_range || '-'}</td>
+                        <td className="py-3.5 px-4">
+                          <Badge variant={c.season_fit === 'Optimal' ? 'high' : 'medium'}>
+                            {c.season_fit || 'Aligned'}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))
+                  : topThreeFallback.map((c, i) => (
+                      <tr key={c.crop} className={i === 0 ? 'bg-emerald-50/40' : 'hover:bg-slate-50/60'}>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full font-bold text-xs ${
+                              i === 0 ? 'bg-agri-700 text-white' : 'bg-slate-200 text-slate-700'
+                            }`}
+                          >
+                            #{c.rank || i + 1}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 font-bold text-slate-900 capitalize flex items-center gap-2">
+                          <Sprout className="w-4 h-4 text-emerald-600" />
+                          <span>{c.crop}</span>
+                        </td>
+                        <td className="py-3.5 px-4 font-extrabold text-agri-800">
+                          {(c.percentage ?? c.probability * 100).toFixed(1)}%
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-600">Standard</td>
+                        <td className="py-3.5 px-4">-</td>
+                        <td className="py-3.5 px-4">-</td>
+                        <td className="py-3.5 px-4">
+                          <Badge variant="high">Aligned</Badge>
+                        </td>
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>
@@ -199,30 +261,43 @@ export default function ResultPage() {
                 title="Module 1: Soil Health & Fertility"
                 subtitle="Soil reaction, salinity hazard, and macro-nutrient balance"
                 badge={
-                  <Badge variant={soil.fertility_class === 'High' ? 'high' : soil.fertility_class === 'Medium' ? 'medium' : 'low'} dot>
-                    {soil.fertility_class} Fertility ({soil.soil_score}/100)
+                  <Badge
+                    variant={
+                      soil.fertility_class === 'High'
+                        ? 'high'
+                        : soil.fertility_class === 'Medium'
+                        ? 'medium'
+                        : 'low'
+                    }
+                    dot
+                  >
+                    {soil.fertility_class} Fertility ({soil.score}/100)
                   </Badge>
                 }
               />
               <div className="space-y-3 text-xs sm:text-sm text-slate-700">
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-center">
-                  <span className="font-semibold text-slate-600">Soil Reaction &amp; pH:</span>
-                  <span className="font-bold text-slate-900">{soil.ph_status}</span>
+                  <span className="font-semibold text-slate-600">Soil Reaction (pH {soil.ph}):</span>
+                  <span className="font-bold text-slate-900">{phStatus}</span>
                 </div>
-                {soil.ph_recommendation && (
-                  <p className="text-xs text-slate-500 italic pl-1">{soil.ph_recommendation}</p>
-                )}
 
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-center">
-                  <span className="font-semibold text-slate-600">Salinity Hazard (EC):</span>
-                  <span className="font-bold text-slate-900">{soil.salinity_hazard}</span>
+                  <span className="font-semibold text-slate-600">Salinity Hazard (EC {soil.electrical_conductivity} dS/m):</span>
+                  <span className="font-bold text-slate-900">{ecStatus}</span>
                 </div>
 
-                {soil.improvement_actions && soil.improvement_actions.length > 0 && (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-center">
+                  <span className="font-semibold text-slate-600">Organic Carbon (OC {soil.organic_carbon}%):</span>
+                  <span className="font-bold text-slate-900">{ocStatus}</span>
+                </div>
+
+                {soil.corrective_actions && soil.corrective_actions.length > 0 && (
                   <div className="pt-2">
-                    <span className="text-xs font-bold text-slate-700 block mb-1.5 uppercase tracking-wider">Corrective Action Plan:</span>
+                    <span className="text-xs font-bold text-slate-700 block mb-1.5 uppercase tracking-wider">
+                      Corrective Action Plan:
+                    </span>
                     <ul className="list-disc list-inside space-y-1 text-xs text-slate-600">
-                      {soil.improvement_actions.map((act, i) => (
+                      {soil.corrective_actions.map((act, i) => (
                         <li key={i}>{act}</li>
                       ))}
                     </ul>
@@ -243,22 +318,34 @@ export default function ResultPage() {
                 title="Module 3: Smart Irrigation Advisory"
                 subtitle="Evapotranspiration (ETc) volume and scheduled irrigation timing"
                 badge={
-                  <Badge variant={irrigation.priority === 'High' ? 'low' : irrigation.priority === 'Medium' ? 'medium' : 'high'} dot>
+                  <Badge
+                    variant={
+                      irrigation.priority === 'High'
+                        ? 'low'
+                        : irrigation.priority === 'Medium'
+                        ? 'medium'
+                        : 'high'
+                    }
+                    dot
+                  >
                     {irrigation.priority} Priority
                   </Badge>
                 }
               />
               <div className="space-y-3 text-xs sm:text-sm text-slate-700">
                 <div className="p-3.5 rounded-xl bg-sky-50/60 border border-sky-100 flex justify-between items-center">
-                  <span className="font-semibold text-sky-900">Total Farm Water Needed:</span>
+                  <span className="font-semibold text-sky-900">Scheduled Irrigation Volume:</span>
                   <span className="text-lg font-black text-sky-950">
-                    {irrigation.total_farm_litres?.toLocaleString()} Litres
+                    {(irrigation.water_quantity_litres ?? 0).toLocaleString()} Litres
                   </span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-center">
                   <span className="font-semibold text-slate-600">Crop Daily Water (ETc):</span>
-                  <span className="font-bold text-slate-900">{irrigation.daily_water_requirement_mm} mm/day</span>
+                  <span className="font-bold text-slate-900">
+                    {irrigation.daily_water_requirement_mm} mm/day
+                    {irrigation.daily_water_litres ? ` (${irrigation.daily_water_litres.toLocaleString()} L/day)` : ''}
+                  </span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-center">
@@ -266,10 +353,20 @@ export default function ResultPage() {
                   <span className="font-bold text-slate-900">{irrigation.next_irrigation_time}</span>
                 </div>
 
-                {irrigation.recommendations && irrigation.recommendations.length > 0 && (
-                  <div className="pt-2">
-                    <span className="text-xs font-bold text-slate-700 block mb-1 uppercase tracking-wider">Water Guidelines:</span>
-                    <p className="text-xs text-slate-600 m-0">{irrigation.recommendations[0]}</p>
+                {irrigation.message && (
+                  <p className="text-xs text-slate-600 italic px-1">{irrigation.message}</p>
+                )}
+
+                {irrigation.recommended_actions && irrigation.recommended_actions.length > 0 && (
+                  <div className="pt-1">
+                    <span className="text-xs font-bold text-slate-700 block mb-1 uppercase tracking-wider">
+                      Water Guidelines:
+                    </span>
+                    <ul className="list-disc list-inside space-y-1 text-xs text-slate-600">
+                      {irrigation.recommended_actions.slice(0, 2).map((act, idx) => (
+                        <li key={idx}>{act}</li>
+                      ))}
+                    </ul>
                   </div>
                 )}
               </div>
@@ -292,22 +389,61 @@ export default function ResultPage() {
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
                       <span className="text-xs font-bold text-emerald-700 block">Urea (46% N)</span>
-                      <span className="text-base font-black text-emerald-950">{fertilizer.commercial_fertilizers.urea_kg_ha} kg/ha</span>
+                      <span className="text-base font-black text-emerald-950 block">
+                        {fertilizer.commercial_fertilizers.urea_kg_ha} kg/ha
+                      </span>
+                      {fertilizer.total_farm_requirements && (
+                        <span className="text-[11px] text-emerald-700 font-semibold">
+                          {fertilizer.total_farm_requirements.urea_bags_50kg} bags (50kg)
+                        </span>
+                      )}
                     </div>
                     <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/70">
                       <span className="text-xs font-bold text-amber-700 block">DAP (18-46-0)</span>
-                      <span className="text-base font-black text-amber-950">{fertilizer.commercial_fertilizers.dap_kg_ha} kg/ha</span>
+                      <span className="text-base font-black text-amber-950 block">
+                        {fertilizer.commercial_fertilizers.dap_kg_ha} kg/ha
+                      </span>
+                      {fertilizer.total_farm_requirements && (
+                        <span className="text-[11px] text-amber-700 font-semibold">
+                          {fertilizer.total_farm_requirements.dap_bags_50kg} bags (50kg)
+                        </span>
+                      )}
                     </div>
                     <div className="p-3 rounded-xl bg-rose-50 border border-rose-200/70">
                       <span className="text-xs font-bold text-rose-700 block">MOP (60% K)</span>
-                      <span className="text-base font-black text-rose-950">{fertilizer.commercial_fertilizers.mop_kg_ha} kg/ha</span>
+                      <span className="text-base font-black text-rose-950 block">
+                        {fertilizer.commercial_fertilizers.mop_kg_ha} kg/ha
+                      </span>
+                      {fertilizer.total_farm_requirements && (
+                        <span className="text-[11px] text-rose-700 font-semibold">
+                          {fertilizer.total_farm_requirements.mop_bags_50kg} bags (50kg)
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  {fertilizer.organic_alternatives && fertilizer.organic_alternatives.length > 0 && (
+                  {fertilizer.application_schedule && fertilizer.application_schedule.length > 0 && (
                     <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <span className="text-xs font-bold text-slate-700 block mb-1">Organic Soil Amendments:</span>
-                      <p className="text-xs text-slate-600 m-0">{fertilizer.organic_alternatives.join(' • ')}</p>
+                      <span className="text-xs font-bold text-slate-700 block mb-1.5 uppercase tracking-wider">
+                        Split Application Schedule:
+                      </span>
+                      <ul className="list-disc list-inside space-y-1 text-xs text-slate-600">
+                        {fertilizer.application_schedule.map((step, idx) => (
+                          <li key={idx}>{step}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {fertilizer.organic_alternatives && (
+                    <div className="p-3 rounded-xl bg-emerald-50/40 border border-emerald-100 text-xs text-slate-700 space-y-1">
+                      <span className="font-bold text-emerald-900 block">Organic Soil Amendments:</span>
+                      <p className="m-0">
+                        FYM Compost: <strong>{fertilizer.organic_alternatives.compost_fym_tonnes} t</strong> •
+                        Vermicompost: <strong>{fertilizer.organic_alternatives.vermicompost_tonnes} t</strong> •
+                        Neem Cake: <strong>{fertilizer.organic_alternatives.neem_cake_kg} kg</strong>
+                      </p>
+                      <p className="text-slate-600 m-0">{fertilizer.organic_alternatives.biofertilizer}</p>
                     </div>
                   )}
                 </div>
@@ -317,7 +453,7 @@ export default function ResultPage() {
         )}
 
         {/* Module 5: Hazard Risks Matrix */}
-        {hazards && (
+        {risks && (
           <Card className="border-amber-100 flex flex-col justify-between">
             <div>
               <CardHeader
@@ -326,21 +462,36 @@ export default function ResultPage() {
                 title="Module 5: Environmental Risk Diagnostics"
                 subtitle="Frost, pest pressure, heat stress, and fungal foliar hazards"
                 badge={
-                  <Badge variant={hazards.overall_risk_level === 'High' ? 'alert' : hazards.overall_risk_level === 'Medium' ? 'medium' : 'high'} dot>
-                    {hazards.overall_risk_level || 'Low'} Risk Level
+                  <Badge
+                    variant={
+                      risks.overall_risk_level === 'Critical' || risks.overall_risk_level === 'High'
+                        ? 'alert'
+                        : risks.overall_risk_level === 'Elevated' || risks.overall_risk_level === 'Medium'
+                        ? 'medium'
+                        : 'high'
+                    }
+                    dot
+                  >
+                    {risks.overall_risk_level || 'Normal'} Risk Level
                   </Badge>
                 }
               />
               <div className="space-y-2.5 text-xs sm:text-sm">
-                {hazards.active_hazards && hazards.active_hazards.length > 0 ? (
-                  hazards.active_hazards.map((hz, idx) => (
+                {risks.risk_matrix && risks.risk_matrix.length > 0 ? (
+                  risks.risk_matrix.map((hz, idx) => (
                     <div key={idx} className="p-3 rounded-xl bg-amber-50/50 border border-amber-200/80">
                       <div className="flex justify-between items-center mb-1">
                         <strong className="text-amber-900">{hz.hazard}</strong>
-                        <Badge variant={hz.severity === 'High' ? 'alert' : 'medium'}>{hz.severity}</Badge>
+                        <Badge variant={hz.level === 'High' ? 'alert' : hz.level === 'Medium' ? 'medium' : 'high'}>
+                          {hz.level}
+                        </Badge>
                       </div>
-                      <p className="text-xs text-slate-600 mb-1"><strong>Trigger:</strong> {hz.trigger}</p>
-                      <p className="text-xs text-emerald-800 font-semibold m-0"><strong>Mitigation:</strong> {hz.mitigation}</p>
+                      <p className="text-xs text-slate-600 mb-1">
+                        <strong>Impact:</strong> {hz.impact}
+                      </p>
+                      <p className="text-xs text-emerald-800 font-semibold m-0">
+                        <strong>Mitigation:</strong> {hz.mitigation}
+                      </p>
                     </div>
                   ))
                 ) : (
@@ -359,11 +510,12 @@ export default function ResultPage() {
         cropName={prediction.recommended_crop}
         importantFeatures={prediction.important_features}
         waterfall={prediction.waterfall}
+        explanationNarrative={prediction.explanation_narrative}
       />
 
       {/* Module 7: Interactive What-If Simulation */}
       <WhatIfSimulator
-        baselineInputs={inputs}
+        baselineInputs={whatIfBaseline}
         currentCrop={prediction.recommended_crop}
       />
     </div>
