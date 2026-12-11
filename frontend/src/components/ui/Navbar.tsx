@@ -8,7 +8,8 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Input Workbench' },
+  { href: '/', label: 'Overview' },
+  { href: '/workbench', label: 'Workbench' },
   { href: '/result', label: 'Advisory' },
   { href: '/history', label: 'History' },
   { href: '/benchmarks', label: 'Benchmarks' },
