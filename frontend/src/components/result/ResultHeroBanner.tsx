@@ -52,7 +52,7 @@ export function ResultHeroBanner({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Link href="/">
+          <Link href="/workbench">
             <Button variant="outline" size="sm" leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}>
               New Analysis
             </Button>
