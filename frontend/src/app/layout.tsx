@@ -17,9 +17,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'AgriSathi | Explainable AI Precision Agriculture Decision Support',
+  title: 'AgriSathi — Agronomic Decision Support System',
   description:
-    'Six-stage Explainable AI decision support framework for integrated soil assessment, crop recommendation, smart irrigation, and fertilizer guidance.',
+    'Integrated soil assessment, crop recommendation, irrigation guidance, fertilizer planning, and SHAP/LIME feature explanations.',
 };
 
 export default function RootLayout({
@@ -29,9 +29,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="font-sans antialiased flex flex-col min-h-screen bg-stone-50 text-slate-900 selection:bg-emerald-200 selection:text-emerald-950">
+      <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f7f7f5] text-neutral-900 selection:bg-agri-200 selection:text-agri-950">
         <Navbar />
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           {children}
         </main>
         <Footer />
