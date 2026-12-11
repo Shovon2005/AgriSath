@@ -15,12 +15,11 @@ export function IrrigationAdvisoryPanel({ irrigation }: { irrigation: Irrigation
   return (
     <Card className="space-y-5">
       <CardHeader
-        icon={<Droplets className="w-5 h-5" />}
-        iconBgClass="bg-sky-100 text-sky-800"
-        title="Stage 4b: Smart Irrigation Decision Support"
-        subtitle={`Next Window: ${irrigation.next_irrigation_time} • Water Demand: ${irrigation.crop_water_demand || 'Medium'}`}
+        icon={<Droplets className="w-4 h-4" />}
+        title="Smart Irrigation Decision Support"
+        subtitle={`Next Window: ${irrigation.next_irrigation_time} · Water Demand: ${irrigation.crop_water_demand || 'Medium'}`}
         badge={
-          <Badge variant={prioVariant} dot>
+          <Badge variant={prioVariant}>
             {irrigation.priority} Priority
           </Badge>
         }

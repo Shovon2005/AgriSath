@@ -16,12 +16,11 @@ export function SoilAssessmentPanel({ soil }: { soil: SoilHealthResult }) {
   return (
     <Card className="space-y-5">
       <CardHeader
-        icon={<Mountain className="w-5 h-5" />}
-        iconBgClass="bg-amber-100 text-amber-800"
-        title="Stage 3: Soil Assessment &amp; Nutrient Status"
-        subtitle={`Texture: ${soil.soil_texture} • pH ${soil.ph} • EC ${soil.electrical_conductivity} dS/m • OC ${soil.organic_carbon}%`}
+        icon={<Mountain className="w-4 h-4" />}
+        title="Soil Assessment &amp; Nutrient Status"
+        subtitle={`Texture: ${soil.soil_texture} · pH ${soil.ph} · EC ${soil.electrical_conductivity} dS/m · OC ${soil.organic_carbon}%`}
         badge={
-          <Badge variant={fertilityVariant} dot>
+          <Badge variant={fertilityVariant}>
             {soil.fertility_class} Fertility ({soil.score}/100)
           </Badge>
         }
