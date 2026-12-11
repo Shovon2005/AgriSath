@@ -144,20 +144,19 @@ export default function HistoryPage() {
 
       <HistoryStatsRow records={filtered} />
 
-      {/* Filters */}
-      <Card className="p-4 sm:p-5 space-y-4">
+      <Card className="p-3.5 sm:p-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1 bg-neutral-100 p-1 rounded-lg border border-neutral-200">
             {CROP_PILLS.map((pill) => (
               <button
                 key={pill}
                 type="button"
                 onClick={() => setSelectedCrop(pill)}
                 className={cn(
-                  'px-3 py-1.5 rounded-full text-xs font-bold border transition',
+                  'px-2.5 py-1 rounded-md text-xs font-medium transition-colors',
                   selectedCrop === pill
-                    ? 'bg-agri-700 text-white border-agri-700'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-agri-300'
+                    ? 'bg-white text-neutral-900 shadow-xs font-semibold'
+                    : 'text-neutral-600 hover:text-neutral-900'
                 )}
               >
                 {pill}
@@ -166,13 +165,13 @@ export default function HistoryPage() {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search crop, location, season..."
-              className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-agri-600"
+              className="w-full h-9 pl-8 pr-3 rounded-lg border border-neutral-300 text-xs focus:outline-none focus:border-agri-700"
             />
           </div>
         </div>
