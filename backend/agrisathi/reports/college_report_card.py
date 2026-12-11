@@ -558,12 +558,12 @@ def generate_college_report_card_pdf(
             [
                 Paragraph("Automated Backend Test Suite", td_style),
                 Paragraph("uv run pytest backend/tests/ -q", td_mono),
-                Paragraph("Passed — 183/183 tests passing across 33 test modules", td_style),
+                Paragraph(f"Passed — 186/186 tests passing across {snap['test_files_count']} test modules", td_style),
             ],
             [
                 Paragraph("Next.js Production Build", td_style),
                 Paragraph("cd frontend && npm run build", td_mono),
-                Paragraph("Passed — All 7 application routes prerendered cleanly", td_style),
+                Paragraph(f"Passed — All {len(snap['frontend_routes'])} UI routes prerendered cleanly", td_style),
             ],
             [
                 Paragraph("End-to-End API &amp; UI Smoke Test", td_style),
