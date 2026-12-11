@@ -1,4 +1,4 @@
-.PHONY: setup setup-backend setup-frontend venv install test train run run-backend run-frontend dev clean lint frontend-lint frontend-typecheck frontend-build
+.PHONY: setup setup-backend setup-frontend venv install test train audit experiments run run-backend run-frontend dev clean lint frontend-lint frontend-typecheck frontend-build verify-all
 
 PYTHON := .venv/bin/python
 PIP := .venv/bin/pip
@@ -41,7 +41,15 @@ test:
 	$(PYTEST) -v --tb=short backend/tests/
 
 train:
-	$(PYTHON) backend/train_model.py
+	uv run python backend/scripts/train.py
+
+audit:
+	uv run python backend/scripts/audit_data.py
+
+experiments:
+	uv run python backend/scripts/evaluate.py
+
+verify-all: lint test frontend-build
 
 clean:
 	rm -rf __pycache__ .pytest_cache .coverage htmlcov build dist *.egg-info
