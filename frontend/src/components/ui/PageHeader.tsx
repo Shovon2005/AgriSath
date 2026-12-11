@@ -10,26 +10,24 @@ interface PageHeaderProps {
 
 export function PageHeader({
   badge,
-  badgeIcon,
   title,
   description,
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-200/80">
-      <div className="space-y-2 max-w-3xl">
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-neutral-200">
+      <div className="space-y-1 max-w-2xl">
         {badge && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold">
-            {badgeIcon}
-            <span>{badge}</span>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-agri-700">
+            {badge}
           </div>
         )}
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
           {title}
         </h1>
-        <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
+        <p className="text-sm text-neutral-600 leading-relaxed">{description}</p>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
     </div>
   );
 }
