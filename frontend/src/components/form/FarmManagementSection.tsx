@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tractor, Calculator } from 'lucide-react';
+import { Tractor } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { InputWithUnit } from '@/components/ui/InputWithUnit';
 import { Select } from '@/components/ui/Select';
@@ -26,17 +26,11 @@ export function FarmManagementSection({
   };
 
   return (
-    <Card className="border-emerald-100">
+    <Card>
       <CardHeader
-        icon={<Tractor className="w-5 h-5" />}
-        iconBgClass="bg-emerald-100 text-emerald-800"
-        title="Farm Management & Practices"
-        subtitle="Irrigation frequency, plant density, fertilizer dosage, and agronomic management"
-        badge={
-          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-            8 Parameters
-          </span>
-        }
+        icon={<Tractor className="w-4 h-4" />}
+        title="Crop &amp; Water Management"
+        subtitle="Irrigation schedule, crop density, pest pressure, baseline fertilizer, and growth stage"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
