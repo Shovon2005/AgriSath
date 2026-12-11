@@ -145,19 +145,10 @@ export function FarmManagementSection({
           onChange={(e) => handleNumericChange('water_usage_efficiency', e.target.value)}
         />
 
-        {/* Agronomic Decision Matrix Info Card (Fills Col 3 seamlessly) */}
-        <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div className="w-9 h-9 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center shrink-0">
-            <Calculator className="w-5 h-5 text-sky-700" />
-          </div>
-          <div>
-            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-1">
-              Agronomic Calibration
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed m-0">
-              Growth stage and water efficiency calibrate commercial fertilizer splits, irrigation ETc, and localized risk scores.
-            </p>
-          </div>
+        <div className="surface-muted p-3.5 flex items-center text-xs text-neutral-600 leading-relaxed">
+          <span>
+            Growth stage and water efficiency calibrate crop coefficient (Kc) and hazard checks.
+          </span>
         </div>
       </div>
     </Card>

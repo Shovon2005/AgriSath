@@ -125,19 +125,11 @@ export function EnvironmentalSection({
           onChange={(e) => handleNumericChange('frost_risk', e.target.value)}
         />
 
-        {/* Telemetry Callout Card (Spans 2 columns to fill row 3 seamlessly) */}
-        <div className="sm:col-span-2 flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-            <SatelliteDish className="w-5 h-5 text-emerald-700" />
-          </div>
-          <div>
-            <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-1">
-              Real-Time Atmospheric Telemetry
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed m-0">
-              Temperature, humidity, wind, and rainfall can be synchronized live from the Open-Meteo API using the <strong>Live Weather</strong> tool in the Farm Context section above.
-            </p>
-          </div>
+        <div className="sm:col-span-2 surface-muted p-3.5 flex items-center text-xs text-neutral-600 leading-relaxed">
+          <span>
+            Temperature, humidity, wind speed, and rainfall can be populated automatically via{' '}
+            <strong className="text-neutral-800">Fetch Weather</strong> in the Location section above.
+          </span>
         </div>
       </div>
     </Card>
