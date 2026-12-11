@@ -9,9 +9,20 @@ export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card transition-all duration-200',
+        'bg-white border border-slate-200/85 rounded-2xl p-5 sm:p-6 shadow-soft transition-all duration-200',
         className
       )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function CardFooter({ className, children, ...props }: CardProps) {
+  return (
+    <div
+      className={cn('pt-4 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3', className)}
       {...props}
     >
       {children}
