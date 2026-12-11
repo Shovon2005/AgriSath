@@ -4,7 +4,7 @@ Calculates NPK nutritional deficits and commercial fertilizer dosages (Urea, DAP
 using dynamic agronomic conversion rates and organic alternatives.
 """
 
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 import joblib
 import pandas as pd
 from agrisathi.config import Config
