@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Bolt, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 
@@ -31,27 +31,25 @@ export function ScenarioPresetsBar({
   }));
 
   return (
-    <div id="presets" className="surface-card p-5 sm:p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
+    <div id="presets" className="surface-card p-4 sm:p-5 space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200/70">
         <div>
-          <div className="flex items-center gap-2 text-slate-900 font-extrabold text-sm">
-            <Sparkles className="w-4 h-4 text-agri-600" />
-            <span>Quick Farm Scenario Presets</span>
+          <div className="text-sm font-semibold text-neutral-900">
+            Field Presets
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Pre-fill all 22 agronomic variables from regional benchmarks, or load the Rice baseline.
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Load a reference profile or start with the rice baseline.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            leftIcon={<Bolt className="w-3.5 h-3.5" />}
             onClick={onFillBaseline}
           >
-            Auto-Fill Baseline
+            Load Rice Baseline
           </Button>
 
           <Button
@@ -61,12 +59,12 @@ export function ScenarioPresetsBar({
             leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
             onClick={onReset}
           >
-            Reset
+            Clear
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2.5 items-center">
+      <div className="flex flex-wrap gap-2 items-center">
         {scenarioList.map((sc) => {
           const isActive = activePreset === sc.key;
           const isAlert = sc.key.includes('alert') || sc.key.includes('stress');
@@ -77,14 +75,14 @@ export function ScenarioPresetsBar({
               type="button"
               onClick={() => onSelectPreset(sc)}
               className={cn(
-                'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition-all duration-200 cursor-pointer select-none',
+                'inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer select-none',
                 isActive
                   ? isAlert
-                    ? 'bg-red-600 text-white border-red-600 shadow-md shadow-red-600/25'
-                    : 'bg-agri-800 text-white border-agri-800 shadow-md shadow-agri-800/25'
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : 'bg-agri-700 text-white border-agri-700'
                   : isAlert
-                  ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100 hover:border-red-300'
-                  : 'bg-slate-50 text-slate-700 border-slate-200/90 hover:bg-emerald-50 hover:text-agri-800 hover:border-emerald-300'
+                  ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                  : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100 hover:text-neutral-900'
               )}
             >
               <span>{sc.title}</span>
