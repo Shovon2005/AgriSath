@@ -20,6 +20,10 @@ from agrisathi.advisory.profiles import (
 )
 from agrisathi.advisory.engine import run_full_pipeline
 from agrisathi.reports.pdf_generator import generate_pdf_advisory_report
+from agrisathi.reports.college_report_card import (
+    collect_verified_project_snapshot,
+    generate_college_report_card_pdf,
+)
 from agrisathi.utils.weather import (
     fetch_weather_data,
     get_regional_weather_baselines,
@@ -429,4 +433,34 @@ def get_dataset_audit():
         "audit": audit_data,
         "preprocessing": prep_data,
     }), 200
+
+
+@api_bp.route("/college-report-card/snapshot", methods=["GET"])
+def get_college_report_card_snapshot():
+    """Return live verified codebase metrics and benchmarks for the College Report Card."""
+    snap = collect_verified_project_snapshot()
+    snap["plots_dir"] = str(snap["plots_dir"])
+    return jsonify({
+        "status": "success",
+        "snapshot": snap,
+    }), 200
+
+
+@api_bp.route("/college-report-card", methods=["GET"])
+def download_college_report_card():
+    """Generate and download the formal A4 College Project Report Card PDF."""
+    pdf_bytes = generate_college_report_card_pdf(
+        institution=request.args.get("institution", "[Institution Name]"),
+        department=request.args.get("department", "Department of Computer Science and Engineering"),
+        student_names=request.args.get("students", "Sayan Ghosh, Shovon Kundu"),
+        roll_numbers=request.args.get("roll", "[University Roll No(s).]"),
+        guide_name=request.args.get("guide", "[Faculty Guide Name]"),
+        academic_year=request.args.get("year", "2025-2026"),
+    )
+    return send_file(
+        io.BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="AgriSathi_College_Project_Report_Card.pdf",
+    )
 
