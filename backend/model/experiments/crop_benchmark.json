@@ -1,0 +1,119 @@
+[
+  {
+    "model_name": "DummyBaseline",
+    "hyperparameters": {
+      "strategy": "most_frequent"
+    },
+    "cv_accuracy_mean": 0.0455,
+    "cv_accuracy_std": 0.0,
+    "cv_f1_macro_mean": 0.004,
+    "test_accuracy": 0.0455,
+    "test_precision_macro": 0.0021,
+    "test_recall_macro": 0.0455,
+    "test_f1_macro": 0.004,
+    "test_f1_weighted": 0.004,
+    "train_seconds": 0.6217,
+    "is_baseline": true
+  },
+  {
+    "model_name": "LogisticRegression",
+    "hyperparameters": {
+      "max_iter": 1000,
+      "random_state": 42
+    },
+    "cv_accuracy_mean": 0.9415,
+    "cv_accuracy_std": 0.0125,
+    "cv_f1_macro_mean": 0.9415,
+    "test_accuracy": 0.9568,
+    "test_precision_macro": 0.958,
+    "test_recall_macro": 0.9568,
+    "test_f1_macro": 0.9563,
+    "test_f1_weighted": 0.9563,
+    "train_seconds": 0.4881,
+    "is_baseline": false
+  },
+  {
+    "model_name": "KNeighborsClassifier",
+    "hyperparameters": {
+      "n_neighbors": 7
+    },
+    "cv_accuracy_mean": 0.5892,
+    "cv_accuracy_std": 0.0167,
+    "cv_f1_macro_mean": 0.5828,
+    "test_accuracy": 0.5682,
+    "test_precision_macro": 0.5873,
+    "test_recall_macro": 0.5682,
+    "test_f1_macro": 0.5529,
+    "test_f1_weighted": 0.5529,
+    "train_seconds": 0.443,
+    "is_baseline": false
+  },
+  {
+    "model_name": "DecisionTreeClassifier",
+    "hyperparameters": {
+      "max_depth": null,
+      "random_state": 42
+    },
+    "cv_accuracy_mean": 0.983,
+    "cv_accuracy_std": 0.0065,
+    "cv_f1_macro_mean": 0.9829,
+    "test_accuracy": 0.9841,
+    "test_precision_macro": 0.9847,
+    "test_recall_macro": 0.9841,
+    "test_f1_macro": 0.9841,
+    "test_f1_weighted": 0.9841,
+    "train_seconds": 0.084,
+    "is_baseline": false
+  },
+  {
+    "model_name": "ExtraTreesClassifier",
+    "hyperparameters": {
+      "n_estimators": 300,
+      "random_state": 42
+    },
+    "cv_accuracy_mean": 0.9875,
+    "cv_accuracy_std": 0.0064,
+    "cv_f1_macro_mean": 0.9874,
+    "test_accuracy": 0.9932,
+    "test_precision_macro": 0.9937,
+    "test_recall_macro": 0.9932,
+    "test_f1_macro": 0.9932,
+    "test_f1_weighted": 0.9932,
+    "train_seconds": 0.4814,
+    "is_baseline": false
+  },
+  {
+    "model_name": "RandomForestClassifier",
+    "hyperparameters": {
+      "n_estimators": 300,
+      "random_state": 42
+    },
+    "cv_accuracy_mean": 0.9926,
+    "cv_accuracy_std": 0.0058,
+    "cv_f1_macro_mean": 0.9926,
+    "test_accuracy": 1.0,
+    "test_precision_macro": 1.0,
+    "test_recall_macro": 1.0,
+    "test_f1_macro": 1.0,
+    "test_f1_weighted": 1.0,
+    "train_seconds": 1.0714,
+    "is_baseline": false
+  },
+  {
+    "model_name": "HistGradientBoostingClassifier",
+    "hyperparameters": {
+      "max_iter": 200,
+      "random_state": 42
+    },
+    "cv_accuracy_mean": 0.9881,
+    "cv_accuracy_std": 0.0033,
+    "cv_f1_macro_mean": 0.988,
+    "test_accuracy": 0.9909,
+    "test_precision_macro": 0.9915,
+    "test_recall_macro": 0.9909,
+    "test_f1_macro": 0.9909,
+    "test_f1_weighted": 0.9909,
+    "train_seconds": 6.2597,
+    "is_baseline": false
+  }
+]
