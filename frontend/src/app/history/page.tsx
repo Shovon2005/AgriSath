@@ -97,7 +97,7 @@ export default function HistoryPage() {
       return;
     }
     saveRestoreInputs(item.inputs);
-    router.push('/?restore=1');
+    router.push('/workbench?restore=1');
   };
 
   const handleViewDetails = async (item: HistoryRecord) => {
@@ -130,7 +130,7 @@ export default function HistoryPage() {
         title="Past Farm Assessments"
         description="Inspect historical predictions, restore saved inputs into the Decision Studio, or re-open any record in the 6-stage Result Dashboard."
         actions={
-          <Link href="/">
+          <Link href="/workbench">
             <Button variant="primary" size="sm" leftIcon={<PlusCircle className="w-4 h-4" />}>
               New Assessment
             </Button>
@@ -184,8 +184,8 @@ export default function HistoryPage() {
           icon={<Sprout className="w-7 h-7" />}
           title="No Matching Assessments"
           description="No historical records match your filter. Run a new 6-stage analysis in the Decision Studio to log your first assessment."
-          actionLabel="Open Decision Studio"
-          actionHref="/"
+          actionLabel="Open Workbench"
+          actionHref="/workbench"
         />
       ) : (
         <Card className="p-0 overflow-hidden">
