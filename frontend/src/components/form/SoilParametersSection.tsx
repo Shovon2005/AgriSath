@@ -32,17 +32,11 @@ export function SoilParametersSection({
   };
 
   return (
-    <Card className="border-emerald-100">
+    <Card>
       <CardHeader
-        icon={<Mountain className="w-5 h-5" />}
-        iconBgClass="bg-emerald-100 text-emerald-800"
-        title="Soil Parameters"
-        subtitle="Chemical composition, soil reaction, and physical fertility properties"
-        badge={
-          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-            9 Parameters
-          </span>
-        }
+        icon={<Mountain className="w-4 h-4" />}
+        title="Soil Chemistry &amp; Physical Properties"
+        subtitle="NPK concentrations, pH reaction, moisture, and organic matter"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
