@@ -71,3 +71,55 @@ def detect_duplicates(
         "near_duplicate_rows": near_dups,
         "round_decimals": round_decimals,
     }
+
+
+def investigate_outliers(
+    df: pd.DataFrame,
+    z_threshold: float = 3.0,
+) -> Dict[str, Any]:
+    """Report IQR and Z-score outlier counts per numeric column without mutating data."""
+    numeric_cols = [c for c in df.select_dtypes(include=[np.number]).columns if c != "label"]
+    iqr_counts: Dict[str, int] = {}
+    z_counts: Dict[str, int] = {}
+    bounds: Dict[str, Dict[str, float]] = {}
+
+    for col in numeric_cols:
+        series = df[col].dropna()
+        if series.empty:
+            iqr_counts[col] = 0
+            z_counts[col] = 0
+            continue
+
+        q1 = float(series.quantile(0.25))
+        q3 = float(series.quantile(0.75))
+        iqr = q3 - q1
+        lower = q1 - 1.5 * iqr
+        upper = q3 + 1.5 * iqr
+        iqr_outliers = int(((series < lower) | (series > upper)).sum())
+
+        std = float(series.std(ddof=0))
+        if std > 0:
+            z_scores = (series - float(series.mean())) / std
+            z_outliers = int((z_scores.abs() > z_threshold).sum())
+        else:
+            z_outliers = 0
+
+        iqr_counts[col] = iqr_outliers
+        z_counts[col] = z_outliers
+        bounds[col] = {
+            "min": round(float(series.min()), 4),
+            "q1": round(q1, 4),
+            "median": round(float(series.median()), 4),
+            "q3": round(q3, 4),
+            "max": round(float(series.max()), 4),
+            "iqr_lower": round(lower, 4),
+            "iqr_upper": round(upper, 4),
+        }
+
+    return {
+        "iqr_outlier_counts": iqr_counts,
+        "zscore_outlier_counts": z_counts,
+        "z_threshold": z_threshold,
+        "total_iqr_outliers": int(sum(iqr_counts.values())),
+        "column_bounds": bounds,
+    }
