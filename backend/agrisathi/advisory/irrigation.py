@@ -4,7 +4,11 @@ Estimates water stress indices based on soil moisture, climate parameters, and c
 using dynamic irrigation rules and FAO-56 Penman-Monteith ETc estimation.
 """
 
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
+import joblib
+import pandas as pd
+from agrisathi.config import Config
+from agrisathi.contracts.module_contracts import IrrigationDecisionContract
 from agrisathi.advisory.profiles import get_irrigation_rules, resolve_crop_profile
 from agrisathi.core.schemas import (
     canonical_soil_type,
@@ -12,6 +16,50 @@ from agrisathi.core.schemas import (
     canonical_water_source,
     safe_float as _safe_float,
 )
+from agrisathi.ml.dataset import IRRIGATION_FEATURE_NAMES
+
+_IRRIGATION_MODEL_CACHE = None
+
+
+def _get_irrigation_ml_model():
+    """Lazy-load trained Smart Irrigation ML pipeline if available."""
+    global _IRRIGATION_MODEL_CACHE
+    if _IRRIGATION_MODEL_CACHE is None and Config.IRRIGATION_MODEL_PATH.exists():
+        _IRRIGATION_MODEL_CACHE = joblib.load(Config.IRRIGATION_MODEL_PATH)
+    return _IRRIGATION_MODEL_CACHE
+
+
+def predict_irrigation_ml_need(farm_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Run static-dataset ML irrigation need classification (Low/Moderate/High)."""
+    model = _get_irrigation_ml_model()
+    if model is None:
+        return {"available": False, "predicted_need": None, "confidence": None, "model_name": None}
+
+    row = {
+        "temperature": _safe_float(farm_data.get("temperature"), 25.0),
+        "humidity": _safe_float(farm_data.get("humidity"), 65.0),
+        "rainfall": _safe_float(farm_data.get("rainfall"), 100.0),
+        "soil_moisture": _safe_float(farm_data.get("soil_moisture"), 30.0),
+        "soil_type": canonical_soil_type(farm_data.get("soil_type_label") or farm_data.get("soil_type", "Loamy")),
+        "sunlight_exposure": _safe_float(farm_data.get("sunlight_exposure"), 8.0),
+        "wind_speed": _safe_float(farm_data.get("wind_speed"), 10.0),
+        "growth_stage": canonical_growth_stage(farm_data.get("growth_stage_label") or farm_data.get("growth_stage", "Vegetative")),
+        "water_source_type": canonical_water_source(farm_data.get("water_source_type_label") or farm_data.get("water_source_type", "Groundwater")),
+        "crop_density": _safe_float(farm_data.get("crop_density"), 12.0),
+    }
+    df = pd.DataFrame([row], columns=IRRIGATION_FEATURE_NAMES)
+    pred = str(model.predict(df)[0])
+    conf: Optional[float] = None
+    if hasattr(model, "predict_proba"):
+        probs = model.predict_proba(df)[0]
+        conf = round(float(max(probs)), 4)
+    model_step = model.named_steps.get("model") if hasattr(model, "named_steps") else model
+    return {
+        "available": True,
+        "predicted_need": pred,
+        "confidence": conf,
+        "model_name": type(model_step).__name__,
+    }
 
 
 def calculate_irrigation_advisory(
@@ -208,8 +256,27 @@ def calculate_irrigation_advisory(
         next_irrigation = "Not required for 4-6 days"
         irrigation_req = "No (Adequate Moisture)"
 
+    ml_irr = predict_irrigation_ml_need(farm_data)
+    caveat = (
+        "ML irrigation model is trained on static tabular observations and classifies "
+        "categorical irrigation need rather than operating as a physically validated "
+        "real-time ET/Kc irrigation controller."
+    )
+    contract = IrrigationDecisionContract(
+        ml_irrigation_need=ml_irr["predicted_need"],
+        ml_confidence=ml_irr["confidence"],
+        model_name=ml_irr["model_name"],
+        need_level=priority,
+        schedule=next_irrigation,
+        water_source=water_source,
+        caveat=caveat,
+    )
+
     return {
         "priority": priority,
+        "ml_prediction": ml_irr,
+        "caveat": caveat,
+        "contract": contract.model_dump(),
         "irrigation_required": irrigation_req,
         "is_required": (priority in ("High", "Medium") and not rainfall_suppressed),
         "next_irrigation_time": next_irrigation,
