@@ -83,6 +83,8 @@ def validate_farm_input(raw_data: Dict[str, Any], allow_defaults: bool = False) 
     sanitized: Dict[str, Any] = {}
     display_info: Dict[str, str] = {}
     errors: Dict[str, str] = {}
+    defaulted_fields = []
+    ood_warnings = []
 
     for name in FEATURE_NAMES:
         spec = FEATURE_MAP[name]
@@ -91,6 +93,7 @@ def validate_farm_input(raw_data: Dict[str, Any], allow_defaults: bool = False) 
         # Optional field: soil_moisture is optional in decision support (defaults to standard 30.0%)
         if name == "soil_moisture" and (val is None or (isinstance(val, str) and not val.strip())):
             val = spec.default
+            defaulted_fields.append(name)
 
         # Auto-derive organic_matter from organic_carbon if omitted or empty
         if name == "organic_matter" and (val is None or (isinstance(val, str) and not val.strip())):
@@ -103,6 +106,7 @@ def validate_farm_input(raw_data: Dict[str, Any], allow_defaults: bool = False) 
         if val is None or (isinstance(val, str) and not val.strip()):
             if allow_defaults:
                 val = spec.default
+                defaulted_fields.append(name)
             else:
                 errors[name] = f"Missing required parameter '{name}'." if name not in raw_data else f"Field '{name}' cannot be empty."
                 continue
@@ -176,6 +180,17 @@ def validate_farm_input(raw_data: Dict[str, Any], allow_defaults: bool = False) 
     raw_exp_rain = raw_data.get("expected_rainfall_24h") if "expected_rainfall_24h" in raw_data else raw_data.get("forecast_rainfall")
     exp_rain_val = _parse_bounded_float(raw_exp_rain, default=0.0, min_val=0.0, max_val=1000.0, ndigits=1)
     sanitized["expected_rainfall_24h"] = exp_rain_val
+
+    # 6. Provenance & OOD Warnings (Paper Section III.B & VI.A)
+    if sanitized["ph"] < 4.5 or sanitized["ph"] > 8.5:
+        ood_warnings.append(f"Soil pH ({sanitized['ph']}) is outside typical agricultural range [4.5, 8.5].")
+    if sanitized["N"] > 180:
+        ood_warnings.append(f"Nitrogen ({sanitized['N']} kg/ha) is near/above upper benchmark distribution.")
+    if sanitized["rainfall"] > 320:
+        ood_warnings.append(f"Rainfall ({sanitized['rainfall']} mm) exceeds typical seasonal benchmark range.")
+
+    sanitized["_defaulted_fields"] = defaulted_fields
+    sanitized["_ood_warnings"] = ood_warnings
 
     return sanitized
 
