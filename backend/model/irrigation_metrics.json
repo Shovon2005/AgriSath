@@ -1,0 +1,77 @@
+{
+  "selected_model": "DecisionTreeClassifier",
+  "hyperparameters": {
+    "max_depth": 10,
+    "random_state": 42
+  },
+  "accuracy": 0.36363636363636365,
+  "precision_macro": 0.36563283360496773,
+  "recall_macro": 0.36378993057758935,
+  "f1_macro": 0.36238230982257696,
+  "f1_weighted": 0.3624231757679783,
+  "cv_accuracy_mean": 0.3466,
+  "cv_f1_macro_mean": 0.3316,
+  "sample_count": 2200,
+  "train_samples": 1760,
+  "test_samples": 440,
+  "n_classes": 3,
+  "classes": [
+    "High",
+    "Low",
+    "Moderate"
+  ],
+  "confusion_matrix": [
+    [
+      62,
+      40,
+      43
+    ],
+    [
+      55,
+      46,
+      42
+    ],
+    [
+      62,
+      38,
+      52
+    ]
+  ],
+  "classification_report": {
+    "High": {
+      "precision": 0.3463687150837989,
+      "recall": 0.42758620689655175,
+      "f1-score": 0.38271604938271603,
+      "support": 145.0
+    },
+    "Low": {
+      "precision": 0.3709677419354839,
+      "recall": 0.32167832167832167,
+      "f1-score": 0.3445692883895131,
+      "support": 143.0
+    },
+    "Moderate": {
+      "precision": 0.3795620437956204,
+      "recall": 0.34210526315789475,
+      "f1-score": 0.35986159169550175,
+      "support": 152.0
+    },
+    "accuracy": 0.36363636363636365,
+    "macro avg": {
+      "precision": 0.36563283360496773,
+      "recall": 0.36378993057758935,
+      "f1-score": 0.36238230982257696,
+      "support": 440.0
+    },
+    "weighted avg": {
+      "precision": 0.36583018509286214,
+      "recall": 0.36363636363636365,
+      "f1-score": 0.3624231757679783,
+      "support": 440.0
+    }
+  },
+  "random_state": 42,
+  "cv_folds": 5,
+  "module": "smart_irrigation",
+  "target_definition": "Static-dataset irrigation need class (Low/Moderate/High) from irrigation_frequency; not a physically validated real-time ET/Kc controller"
+}
