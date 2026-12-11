@@ -19,7 +19,7 @@ _SCENARIOS_CACHE: Optional[Dict[str, Any]] = None
 _DEFAULT_FALLBACK_SCENARIOS = {
     "rice": {
         "key": "rice",
-        "title": "🌾 Wetland Rice",
+        "title": "Wetland Rice",
         "category": "Cereals",
         "parameters": {
             "N": 90, "P": 42, "K": 43, "temperature": 21.0, "humidity": 82.0, "ph": 6.5,
@@ -35,7 +35,7 @@ _DEFAULT_FALLBACK_SCENARIOS = {
     },
     "chickpea": {
         "key": "chickpea",
-        "title": "🥜 Semi-Arid Chickpea",
+        "title": "Semi-Arid Chickpea",
         "category": "Pulses",
         "parameters": {
             "N": 40, "P": 60, "K": 80, "temperature": 18.0, "humidity": 25.0, "ph": 7.2,
@@ -51,7 +51,7 @@ _DEFAULT_FALLBACK_SCENARIOS = {
     },
     "cotton": {
         "key": "cotton",
-        "title": "🌿 Commercial Cotton",
+        "title": "Commercial Cotton",
         "category": "Cash Crop",
         "parameters": {
             "N": 120, "P": 50, "K": 30, "temperature": 28.0, "humidity": 65.0, "ph": 7.5,
@@ -67,7 +67,7 @@ _DEFAULT_FALLBACK_SCENARIOS = {
     },
     "alert": {
         "key": "alert",
-        "title": "⚠️ Multi-Risk Stress",
+        "title": "Multi-Risk Stress",
         "category": "Risk Simulation",
         "parameters": {
             "N": 20, "P": 15, "K": 10, "temperature": 39.5, "humidity": 88.0, "ph": 4.5,
