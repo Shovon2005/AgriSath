@@ -1,0 +1,44 @@
+{
+  "dataset_name": "Crop_recommendationV2.csv",
+  "total_records": 2200,
+  "duplicate_rows": 0,
+  "near_duplicate_rows": 0,
+  "missing_values_total": 0,
+  "outlier_counts": {
+    "N": 0,
+    "P": 138,
+    "K": 200,
+    "temperature": 86,
+    "humidity": 30,
+    "ph": 57,
+    "rainfall": 100,
+    "soil_moisture": 0,
+    "soil_type": 0,
+    "sunlight_exposure": 0,
+    "wind_speed": 0,
+    "co2_concentration": 0,
+    "organic_matter": 0,
+    "irrigation_frequency": 0,
+    "crop_density": 0,
+    "pest_pressure": 0,
+    "fertilizer_usage": 0,
+    "growth_stage": 0,
+    "urban_area_proximity": 0,
+    "water_source_type": 0,
+    "frost_risk": 0,
+    "water_usage_efficiency": 0
+  },
+  "train_records": 1760,
+  "val_records": 0,
+  "test_records": 440,
+  "split_strategy": "stratified_80_20",
+  "random_state": 42,
+  "leakage_free_verified": true,
+  "notes": [
+    "Train/test split performed prior to fitting OneHotEncoder and StandardScaler.",
+    "Outliers retained and documented via IQR/Z-score bounds without silent mutation."
+  ],
+  "metadata": {
+    "units_documented": true
+  }
+}
