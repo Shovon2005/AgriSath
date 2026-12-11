@@ -61,17 +61,11 @@ export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulator
     : 0;
 
   return (
-    <Card className="border-indigo-100">
+    <Card>
       <CardHeader
-        icon={<Sliders className="w-5 h-5" />}
-        iconBgClass="bg-indigo-100 text-indigo-800"
-        title="Interactive What-If Simulation Engine"
-        subtitle="Perturb climatic and soil parameters to test model sensitivity and crop transitions"
-        badge={
-          <span className="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
-            Counterfactual XAI
-          </span>
-        }
+        icon={<Sliders className="w-4 h-4" />}
+        title="Parameter Sensitivity Simulator"
+        subtitle="Adjust rainfall, temperature, nitrogen, and soil texture to inspect crop transitions"
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
@@ -156,10 +150,10 @@ export function WhatIfSimulator({ baselineInputs, currentCrop }: WhatIfSimulator
         </div>
 
         {/* Simulation Output Card */}
-        <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between min-h-[260px]">
+        <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 flex flex-col justify-between min-h-[240px]">
           <div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-3">
-              Counterfactual Simulation Outcome
+            <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider block mb-3">
+              Sensitivity Outcome
             </span>
 
             {simulationResult ? (
