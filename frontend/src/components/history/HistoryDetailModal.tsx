@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, FileDown, LayoutDashboard, Sliders, Sprout, Mountain, Droplets, FlaskConical } from 'lucide-react';
+import { X, FileDown, LayoutDashboard, Sliders, Mountain, Droplets, FlaskConical } from 'lucide-react';
 import { HistoryRecord } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -38,23 +38,18 @@ export function HistoryDetailModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl border border-slate-200 max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-card p-6 sm:p-7 space-y-5"
+        className="bg-white rounded-xl border border-neutral-200 max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-card p-5 sm:p-6 space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
-              <Sprout className="w-6 h-6" />
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-neutral-200/70">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-lg font-bold text-neutral-900 capitalize">{record.crop}</h2>
+              <Badge variant="optimal">{record.confidence.toFixed(1)}% conf</Badge>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-extrabold text-slate-900 capitalize">{record.crop}</h2>
-                <Badge variant="optimal">{record.confidence.toFixed(1)}% conf</Badge>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Record #{record.id} &bull; {record.location} &bull; {record.season} &bull; {record.timestamp}
-              </p>
-            </div>
+            <p className="text-xs text-neutral-500 mt-0.5 font-mono">
+              #{record.id} · {record.location} · {record.season} · {record.timestamp}
+            </p>
           </div>
 
           <button
