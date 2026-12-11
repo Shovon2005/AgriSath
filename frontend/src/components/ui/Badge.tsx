@@ -14,33 +14,33 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variants = {
-    high: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
-    optimal: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
-    medium: 'bg-amber-50 text-amber-800 border-amber-200/80',
-    warning: 'bg-amber-50 text-amber-800 border-amber-200/80',
-    low: 'bg-rose-50 text-rose-800 border-rose-200/80',
-    critical: 'bg-rose-50 text-rose-800 border-rose-300 font-bold',
-    info: 'bg-sky-50 text-sky-800 border-sky-200/80',
-    alert: 'bg-red-50 text-red-800 border-red-300 font-bold',
-    neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+    high: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    optimal: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    medium: 'bg-amber-50 text-amber-800 border-amber-200',
+    warning: 'bg-amber-50 text-amber-800 border-amber-200',
+    low: 'bg-rose-50 text-rose-800 border-rose-200',
+    critical: 'bg-rose-50 text-rose-800 border-rose-300',
+    info: 'bg-sky-50 text-sky-800 border-sky-200',
+    alert: 'bg-red-50 text-red-800 border-red-200',
+    neutral: 'bg-neutral-100 text-neutral-700 border-neutral-200',
   };
 
   const dots = {
-    high: 'bg-emerald-500',
-    optimal: 'bg-emerald-500',
-    medium: 'bg-amber-500',
-    warning: 'bg-amber-500',
-    low: 'bg-rose-500',
-    critical: 'bg-rose-600 animate-pulse',
-    info: 'bg-sky-500',
-    alert: 'bg-red-600 animate-pulse',
-    neutral: 'bg-slate-400',
+    high: 'bg-emerald-600',
+    optimal: 'bg-emerald-600',
+    medium: 'bg-amber-600',
+    warning: 'bg-amber-600',
+    low: 'bg-rose-600',
+    critical: 'bg-rose-600',
+    info: 'bg-sky-600',
+    alert: 'bg-red-600',
+    neutral: 'bg-neutral-400',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border select-none whitespace-nowrap',
+        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border select-none whitespace-nowrap',
         variants[variant],
         className
       )}
