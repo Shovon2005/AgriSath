@@ -2,7 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 
 const FOOTER_LINKS = [
-  { href: '/', label: 'Input Workbench' },
+  { href: '/', label: 'Overview' },
+  { href: '/workbench', label: 'Workbench' },
   { href: '/result', label: 'Advisory' },
   { href: '/history', label: 'History' },
   { href: '/benchmarks', label: 'Benchmarks' },
