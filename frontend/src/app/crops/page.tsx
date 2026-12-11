@@ -64,7 +64,7 @@ export default function CropsPage() {
       soil_type: (profile.ideal_soils?.[0] as any) || 'Loamy',
       season: (profile.season as any) || 'Whole Year',
     });
-    router.push('/?restore=1');
+    router.push('/workbench?restore=1');
   };
 
   const entries = Object.entries(crops).filter(([key, prof]) => {
