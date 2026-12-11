@@ -17,12 +17,11 @@ export function RiskDiagnosticsPanel({ risks }: { risks: HazardRiskResult }) {
   return (
     <Card className="space-y-4">
       <CardHeader
-        icon={<AlertTriangle className="w-5 h-5" />}
-        iconBgClass="bg-amber-100 text-amber-800"
+        icon={<AlertTriangle className="w-4 h-4" />}
         title="Environmental &amp; Hazard Risk Diagnostics"
         subtitle="Frost, heat stress, pest pressure, and foliar moisture hazards"
         badge={
-          <Badge variant={variant} dot>
+          <Badge variant={variant}>
             {risks.overall_risk_level || 'Normal'} Risk
           </Badge>
         }

@@ -16,9 +16,8 @@ export function FertilizerAdvisoryPanel({ fertilizer }: { fertilizer: Fertilizer
   return (
     <Card className="space-y-5">
       <CardHeader
-        icon={<FlaskConical className="w-5 h-5" />}
-        iconBgClass="bg-emerald-100 text-emerald-800"
-        title="Stage 4c: Fertilizer &amp; Nutrient Amendment Guidance"
+        icon={<FlaskConical className="w-4 h-4" />}
+        title="Fertilizer &amp; Nutrient Amendment Plan"
         subtitle={`NPK Deficits — N: ${fertilizer.deficits?.N ?? 0} | P: ${fertilizer.deficits?.P ?? 0} | K: ${fertilizer.deficits?.K ?? 0} kg/ha`}
         badge={
           ml?.available ? (
