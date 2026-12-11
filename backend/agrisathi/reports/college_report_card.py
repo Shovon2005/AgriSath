@@ -393,23 +393,23 @@ def generate_college_report_card_pdf(
             [
                 Paragraph("04", td_mono),
                 Paragraph("Crop, Irrigation &amp; Fertilizer ML", td_style),
-                Paragraph("agrisathi.ml.modules.{crop,irrigation,fertilizer}", td_mono),
+                Paragraph("agrisathi.ml.modules (crop, irrigation, fertilizer)", td_mono),
                 Paragraph("Crop / Irrigation / Fertilizer Contracts", td_mono),
             ],
             [
                 Paragraph("05", td_mono),
                 Paragraph("Explainability (SHAP + LIME)", td_style),
-                Paragraph("agrisathi.xai.{shap,lime,stability,facade}", td_mono),
+                Paragraph("agrisathi.xai (shap, lime, stability, facade)", td_mono),
                 Paragraph("ExplainabilityContract", td_mono),
             ],
             [
                 Paragraph("06", td_mono),
                 Paragraph("Decision Support &amp; Conflicts", td_style),
-                Paragraph("agrisathi.advisory.{engine,conflicts}", td_mono),
+                Paragraph("agrisathi.advisory (engine, conflicts)", td_mono),
                 Paragraph("DecisionSupportContract, ConflictFlag", td_mono),
             ],
         ]
-        stage_tbl = Table(stage_rows, colWidths=[13 * mm, 46 * mm, 66 * mm, usable_w - 125 * mm])
+        stage_tbl = Table(stage_rows, colWidths=[12 * mm, 44 * mm, 68 * mm, usable_w - 124 * mm])
         stage_tbl.setStyle(_tbl_style(has_header=True))
         story.append(stage_tbl)
 
@@ -439,7 +439,7 @@ def generate_college_report_card_pdf(
         res_rows = [
             [
                 Paragraph("Module", th_style),
-                Paragraph("Candidates", th_style),
+                Paragraph("Models", th_style),
                 Paragraph("Selected Model", th_style),
                 Paragraph("Test Metrics", th_style),
                 Paragraph("Target &amp; Interpretation", th_style),
@@ -466,7 +466,7 @@ def generate_college_report_card_pdf(
                 Paragraph(html.escape(str(m.get("target_definition", ""))), td_style),
             ])
 
-        res_tbl = Table(res_rows, colWidths=[30 * mm, 18 * mm, 38 * mm, 42 * mm, usable_w - 128 * mm])
+        res_tbl = Table(res_rows, colWidths=[28 * mm, 14 * mm, 44 * mm, 42 * mm, usable_w - 128 * mm])
         res_tbl.setStyle(_tbl_style(has_header=True))
         story.append(res_tbl)
 
