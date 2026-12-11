@@ -1,0 +1,41 @@
+import { FarmInputs } from '@/types/schemas';
+
+export const BASELINE_RICE_PARAMS: Partial<FarmInputs> = {
+  N: 90,
+  P: 42,
+  K: 43,
+  ph: 6.5,
+  soil_moisture: 30,
+  soil_type: 'Clay',
+  organic_carbon: 0.85,
+  organic_matter: 3.2,
+  electrical_conductivity: 0.5,
+  location: 'West Bengal, India',
+  season: 'Kharif',
+  farm_area: 2.5,
+  farm_area_unit: 'hectare',
+  expected_rainfall_24h: 0.0,
+  temperature: 21.0,
+  humidity: 82.0,
+  rainfall: 202.0,
+  sunlight_exposure: 8.5,
+  wind_speed: 10.0,
+  co2_concentration: 435.0,
+  frost_risk: 5.0,
+  irrigation_frequency: 4,
+  crop_density: 12.0,
+  pest_pressure: 55.0,
+  fertilizer_usage: 180.0,
+  growth_stage: 'Vegetative',
+  water_source_type: 'Canal',
+  urban_area_proximity: 15.0,
+  water_usage_efficiency: 1.2,
+};
+
+export const STUDIO_SECTIONS = [
+  { id: 'presets', label: '1. Presets' },
+  { id: 'soil', label: '2. Soil Chemistry' },
+  { id: 'context', label: '3. Location & Weather' },
+  { id: 'environment', label: '4. Climate & Hazards' },
+  { id: 'management', label: '5. Farm Management' },
+] as const;
