@@ -11,6 +11,8 @@ import {
   HistoryResponse,
   HistoryRecord,
   ExperimentsSummaryResponse,
+  CropsListResponse,
+  DatasetAuditResponse,
 } from '@/types/api';
 
 const BASE_URL = typeof window !== 'undefined'
@@ -150,8 +152,16 @@ export const api = {
     return handleResponse<ExperimentsSummaryResponse>(res);
   },
 
-  async fetchAudit(): Promise<{ status: string; audit: Record<string, any>; preprocessing: Record<string, any> }> {
+  async fetchAudit(): Promise<DatasetAuditResponse> {
     const res = await fetch(`${BASE_URL}/api/v1/experiments/audit`, { method: 'GET' });
-    return handleResponse(res);
+    return handleResponse<DatasetAuditResponse>(res);
+  },
+
+  /**
+   * Fetch all 22 supported crops and their agronomic envelopes.
+   */
+  async fetchCrops(): Promise<CropsListResponse> {
+    const res = await fetch(`${BASE_URL}/api/v1/crops`, { method: 'GET' });
+    return handleResponse<CropsListResponse>(res);
   },
 };
