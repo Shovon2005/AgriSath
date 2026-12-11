@@ -4,9 +4,58 @@ Analyzes soil reaction (pH), organic matter, texture, and nutrient retention
 using dynamic agronomic thresholds.
 """
 
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
+import joblib
+import pandas as pd
+from agrisathi.config import Config
+from agrisathi.contracts.module_contracts import SoilAssessmentContract
 from agrisathi.advisory.profiles import get_soil_properties, get_soil_thresholds, resolve_crop_profile
 from agrisathi.core.schemas import canonical_soil_type, safe_float as _safe_float
+from agrisathi.ml.dataset import SOIL_FEATURE_NAMES
+
+_SOIL_MODEL_CACHE = None
+
+
+def _get_soil_ml_model():
+    """Lazy-load trained Soil Assessment ML pipeline if available."""
+    global _SOIL_MODEL_CACHE
+    if _SOIL_MODEL_CACHE is None and Config.SOIL_MODEL_PATH.exists():
+        _SOIL_MODEL_CACHE = joblib.load(Config.SOIL_MODEL_PATH)
+    return _SOIL_MODEL_CACHE
+
+
+def predict_soil_ml_status(farm_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Run ML soil nutrient-status prediction using trained soil_model.pkl."""
+    model = _get_soil_ml_model()
+    if model is None:
+        return {"available": False, "predicted_class": None, "confidence": None, "model_name": None}
+
+    row = {
+        "N": _safe_float(farm_data.get("N"), 50.0),
+        "P": _safe_float(farm_data.get("P"), 50.0),
+        "K": _safe_float(farm_data.get("K"), 50.0),
+        "ph": _safe_float(farm_data.get("ph"), 6.5),
+        "soil_moisture": _safe_float(farm_data.get("soil_moisture"), 30.0),
+        "soil_type": canonical_soil_type(farm_data.get("soil_type_label") or farm_data.get("soil_type", "Loamy")),
+        "organic_matter": _safe_float(farm_data.get("organic_matter"), 3.5),
+    }
+    df = pd.DataFrame([row], columns=SOIL_FEATURE_NAMES)
+    pred = str(model.predict(df)[0])
+    conf: Optional[float] = None
+    if hasattr(model, "predict_proba"):
+        probs = model.predict_proba(df)[0]
+        conf = round(float(max(probs)), 4)
+    model_step = model.named_steps.get("model") if hasattr(model, "named_steps") else model
+    return {
+        "available": True,
+        "predicted_class": pred,
+        "confidence": conf,
+        "model_name": type(model_step).__name__,
+        "probabilities": {
+            str(c): round(float(p), 4)
+            for c, p in zip(model.classes_, model.predict_proba(df)[0])
+        } if hasattr(model, "predict_proba") else {},
+    }
 
 
 def _fertility_tier(val: float, high: float, med: float) -> int:
@@ -239,9 +288,34 @@ def assess_soil_health(
     else:
         fertility_class = "Low"
 
+    ml_result = predict_soil_ml_status(farm_data)
+    caveat = (
+        "Assessment is derived from available NPK, pH, organic matter, and soil moisture "
+        "indicators rather than laboratory-grade soil health diagnosis."
+    )
+    contract = SoilAssessmentContract(
+        status=ml_result["predicted_class"] or status,
+        ml_predicted_class=ml_result["predicted_class"],
+        ml_confidence=ml_result["confidence"],
+        score=float(score),
+        indicators={
+            "N": n,
+            "P": p,
+            "K": k,
+            "ph": ph,
+            "organic_matter": om,
+            "soil_type": soil_type,
+        },
+        model_name=ml_result["model_name"],
+        caveat=caveat,
+    )
+
     return {
         "status": status,
         "fertility_class": fertility_class,
+        "ml_assessment": ml_result,
+        "caveat": caveat,
+        "contract": contract.model_dump(),
         "score": score,
         "ph": ph,
         "organic_matter": om,
