@@ -32,7 +32,6 @@ export function CardFooter({ className, children, ...props }: CardProps) {
 
 export interface CardHeaderProps {
   icon?: React.ReactNode;
-  iconBgClass?: string;
   title: string;
   subtitle?: string;
   badge?: React.ReactNode;
