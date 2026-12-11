@@ -62,16 +62,15 @@ export default function MethodologyPage() {
 
       <Card className="space-y-4">
         <CardHeader
-          icon={<ShieldAlert className="w-5 h-5" />}
-          iconBgClass="bg-amber-100 text-amber-800"
-          title="Threats to Validity &amp; Scope Limitations (Paper Section VI.A)"
-          subtitle="Explicitly surfaced in both the manuscript and live decision-support UI"
+          icon={<ShieldAlert className="w-4 h-4" />}
+          title="Threats to Validity &amp; Scope Limitations"
+          subtitle="Explicitly surfaced across the manuscript and live advisory interface"
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {THREATS.map((t) => (
-            <div key={t.title} className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-4 space-y-1">
-              <div className="text-xs font-extrabold text-amber-900">{t.title}</div>
-              <p className="text-xs text-amber-800 leading-relaxed">{t.detail}</p>
+            <div key={t.title} className="surface-muted border-l-2 border-l-amber-500 p-4 space-y-1">
+              <div className="text-xs font-bold text-neutral-900">{t.title}</div>
+              <p className="text-xs text-neutral-600 leading-relaxed">{t.detail}</p>
             </div>
           ))}
         </div>

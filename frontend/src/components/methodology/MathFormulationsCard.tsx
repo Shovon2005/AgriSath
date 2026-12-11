@@ -31,9 +31,8 @@ export function MathFormulationsCard() {
   return (
     <Card className="space-y-4">
       <CardHeader
-        icon={<Sigma className="w-5 h-5" />}
-        iconBgClass="bg-indigo-100 text-indigo-800"
-        title="Mathematical Formulations &amp; Evaluation Metrics (Paper Section IV)"
+        icon={<Sigma className="w-4 h-4" />}
+        title="Mathematical Formulations &amp; Evaluation Metrics"
         subtitle="Task-appropriate objectives and explainability stability definitions"
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
