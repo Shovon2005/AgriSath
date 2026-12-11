@@ -4,15 +4,24 @@
 
 :root {
   --foreground-rgb: 15, 23, 42;
-  --background-start-rgb: 243, 250, 245;
-  --background-end-rgb: 255, 255, 255;
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 50%, #ecfdf5 100%);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
+    radial-gradient(900px 450px at 90% 0%, rgba(245, 158, 11, 0.06), transparent 55%),
+    #f8faf9;
   min-height: 100vh;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@layer utilities {
+  .surface-card {
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-soft;
+  }
+  .surface-muted {
+    @apply bg-slate-50/80 border border-slate-200/70 rounded-xl;
+  }
 }
 
 @keyframes highlightField {
@@ -28,4 +37,20 @@ body {
 
 .animate-field-update {
   animation: highlightField 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
