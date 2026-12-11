@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Info, Layers } from 'lucide-react';
 import { PredictionResult } from '@/types/api';
 import { ShapWaterfallChart } from '@/components/xai/ShapWaterfallChart';
 import { LimeExplanationChart } from '@/components/xai/LimeExplanationChart';
+import { CaveatCallout } from '@/components/ui/CaveatCallout';
+import { cn } from '@/lib/utils';
 
 interface ExplainabilityTabsProps {
   prediction: PredictionResult;
@@ -21,36 +22,40 @@ export function ExplainabilityTabs({ prediction }: ExplainabilityTabsProps) {
       ];
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Layers className="h-5 w-5 text-emerald-700" />
-          <h3 className="text-base font-bold text-stone-900">
-            Stage 5: Explainable AI (SHAP & LIME)
+    <div className="surface-card p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3">
+        <div>
+          <h3 className="text-sm sm:text-base font-semibold text-neutral-900">
+            Feature Explanations (SHAP &amp; LIME)
           </h3>
+          <p className="text-xs text-neutral-500">
+            Compare additive Shapley attributions with local linear surrogate weights
+          </p>
         </div>
-        <div className="inline-flex rounded-lg bg-stone-100 p-1">
+        <div className="inline-flex border border-neutral-200 rounded-lg p-0.5 bg-neutral-50">
           <button
             type="button"
             onClick={() => setActiveTab('shap')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
+            className={cn(
+              'px-3 py-1 text-xs font-medium rounded-md transition-colors',
               activeTab === 'shap'
-                ? 'bg-white text-emerald-800 shadow-sm'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
+                ? 'bg-white text-neutral-900 shadow-xs font-semibold'
+                : 'text-neutral-600 hover:text-neutral-900'
+            )}
           >
-            SHAP Attribution
+            SHAP
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('lime')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
+            className={cn(
+              'px-3 py-1 text-xs font-medium rounded-md transition-colors',
               activeTab === 'lime'
-                ? 'bg-white text-emerald-800 shadow-sm'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
+                ? 'bg-white text-neutral-900 shadow-xs font-semibold'
+                : 'text-neutral-600 hover:text-neutral-900'
+            )}
           >
-            LIME Local Surrogate
+            LIME
           </button>
         </div>
       </div>
@@ -66,17 +71,10 @@ export function ExplainabilityTabs({ prediction }: ExplainabilityTabsProps) {
         <LimeExplanationChart lime={prediction.lime_explanation} />
       )}
 
-      <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 space-y-1">
-        <div className="flex items-center gap-1.5 font-semibold">
-          <Info className="h-3.5 w-3.5 text-amber-700" />
-          <span>Explainability Methodological Caveats</span>
-        </div>
-        <ul className="list-disc pl-5 space-y-0.5 text-amber-800">
-          {caveats.map((c, idx) => (
-            <li key={idx}>{c}</li>
-          ))}
-        </ul>
-      </div>
+      <CaveatCallout
+        title="Explanation Caveats"
+        text={caveats.join(' ')}
+      />
     </div>
   );
 }

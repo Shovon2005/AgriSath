@@ -10,7 +10,7 @@ interface LimeExplanationChartProps {
 export function LimeExplanationChart({ lime }: LimeExplanationChartProps) {
   if (!lime || !lime.contributions?.length) {
     return (
-      <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
+      <div className="surface-muted p-4 text-xs text-neutral-600">
         LIME local surrogate explanation is not available for this prediction.
       </div>
     );
@@ -23,19 +23,13 @@ export function LimeExplanationChart({ lime }: LimeExplanationChartProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-700 border border-stone-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 surface-muted px-3 py-2 text-xs text-neutral-700 font-mono">
+        <span>Target: {lime.target_label}</span>
         <span>
-          <strong>Target:</strong> {lime.target_label}
+          Local R²: <strong className="text-agri-800">{lime.local_fidelity_r2.toFixed(3)}</strong>
         </span>
         <span>
-          <strong>Local Fidelity (R²):</strong>{' '}
-          <span className="font-semibold text-emerald-700">
-            {lime.local_fidelity_r2.toFixed(3)}
-          </span>
-        </span>
-        <span>
-          <strong>Intercept:</strong> {lime.intercept.toFixed(3)} |{' '}
-          <strong>Local Pred:</strong> {lime.local_prediction.toFixed(3)}
+          Intercept: {lime.intercept.toFixed(3)} · Pred: {lime.local_prediction.toFixed(3)}
         </span>
       </div>
 
@@ -46,17 +40,17 @@ export function LimeExplanationChart({ lime }: LimeExplanationChartProps) {
           return (
             <div key={`${item.raw_name}-${idx}`} className="space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-stone-800 truncate max-w-[72%]" title={item.rule || item.feature}>
+                <span className="font-medium text-neutral-800 truncate max-w-[70%]" title={item.rule || item.feature}>
                   {item.rule || item.feature}
                 </span>
-                <span className={`font-mono font-semibold ${isPositive ? 'text-emerald-700' : 'text-rose-700'}`}>
+                <span className={`font-mono tabular-nums font-semibold ${isPositive ? 'text-agri-800' : 'text-rose-700'}`}>
                   {item.contribution >= 0 ? '+' : ''}
                   {item.contribution.toFixed(4)} ({item.impact_percentage}%)
                 </span>
               </div>
-              <div className="h-2.5 w-full rounded-full bg-stone-100 overflow-hidden">
+              <div className="h-2 w-full rounded-sm bg-neutral-100 overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${isPositive ? 'bg-emerald-600' : 'bg-rose-600'}`}
+                  className={`h-full rounded-sm ${isPositive ? 'bg-agri-700' : 'bg-rose-600'}`}
                   style={{ width: `${Math.max(4, widthPct)}%` }}
                 />
               </div>
