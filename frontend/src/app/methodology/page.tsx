@@ -47,9 +47,9 @@ export default function MethodologyPage() {
                 View Live Benchmarks
               </Button>
             </Link>
-            <Link href="/">
+            <Link href="/workbench">
               <Button variant="primary" size="sm" leftIcon={<SlidersHorizontal className="w-3.5 h-3.5" />}>
-                Open Decision Studio
+                Open Workbench
               </Button>
             </Link>
           </>
