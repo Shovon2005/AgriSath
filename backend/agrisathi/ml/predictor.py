@@ -165,6 +165,11 @@ class CropPredictor:
             logger.error("Inference failed: %s", e, exc_info=True)
             raise PredictionError(f"Prediction engine failed: {e}") from e
 
+    def predict_soil(self, sanitized_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Run Stage 3 Soil Assessment ML inference."""
+        from agrisathi.advisory.soil import predict_soil_ml_status
+        return predict_soil_ml_status(sanitized_data)
+
 
 def get_predictor() -> CropPredictor:
     """Convenience getter for singleton predictor."""
