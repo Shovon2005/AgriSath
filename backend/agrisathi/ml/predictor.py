@@ -178,6 +178,11 @@ class CropPredictor:
         from agrisathi.advisory.soil import predict_soil_ml_status
         return predict_soil_ml_status(sanitized_data)
 
+    def predict_irrigation(self, sanitized_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Run Stage 4b Smart Irrigation ML inference."""
+        from agrisathi.advisory.irrigation import predict_irrigation_ml_need
+        return predict_irrigation_ml_need(sanitized_data)
+
 
 def get_predictor() -> CropPredictor:
     """Convenience getter for singleton predictor."""
