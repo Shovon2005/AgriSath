@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: '/benchmarks', label: 'Benchmarks' },
   { href: '/crops', label: 'Crops' },
   { href: '/methodology', label: 'Methodology' },
+  { href: '/report-card', label: 'Report Card' },
 ];
 
 export function Navbar() {

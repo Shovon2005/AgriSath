@@ -1,4 +1,4 @@
-.PHONY: setup setup-backend setup-frontend venv install test train audit experiments run run-backend run-frontend dev clean lint frontend-lint frontend-typecheck frontend-build verify-all
+.PHONY: setup setup-backend setup-frontend venv install test train audit experiments report-card run run-backend run-frontend dev clean lint frontend-lint frontend-typecheck frontend-build verify-all
 
 PYTHON := .venv/bin/python
 PIP := .venv/bin/pip
@@ -48,6 +48,9 @@ audit:
 
 experiments:
 	uv run python backend/scripts/evaluate.py
+
+report-card:
+	uv run python backend/scripts/generate_college_report_card.py
 
 verify-all: lint test frontend-build
 

@@ -164,4 +164,14 @@ export const api = {
     const res = await fetch(`${BASE_URL}/api/v1/crops`, { method: 'GET' });
     return handleResponse<CropsListResponse>(res);
   },
+
+  async fetchCollegeSnapshot(): Promise<{ status: string; snapshot: Record<string, any> }> {
+    const res = await fetch(`${BASE_URL}/api/v1/college-report-card/snapshot`, { method: 'GET' });
+    return handleResponse(res);
+  },
+
+  getCollegeReportCardPdfUrl(params: Record<string, string>): string {
+    const qs = new URLSearchParams(params).toString();
+    return `${BASE_URL}/api/v1/college-report-card?${qs}`;
+  },
 };
