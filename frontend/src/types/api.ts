@@ -67,13 +67,38 @@ export interface CropComparisonMatrix {
   top_three: string[];
 }
 
+export interface LimeContributionItem {
+  feature: string;
+  rule?: string;
+  raw_name: string;
+  contribution: number;
+  importance: number;
+  impact_percentage: number;
+  direction: 'positive' | 'negative';
+}
+
+export interface LimeExplanation {
+  module: string;
+  mode: string;
+  target_label: string;
+  local_prediction: number;
+  intercept: number;
+  local_fidelity_r2: number;
+  num_samples: number;
+  contributions: LimeContributionItem[];
+}
+
 export interface PredictionResult {
   recommended_crop: string;
   confidence: number;
+  model_name?: string;
+  caveat?: string;
   probabilities: ProbabilityItem[];
   top_three?: ProbabilityItem[];
   important_features: FeatureImportanceItem[];
   waterfall?: ShapWaterfall;
+  lime_explanation?: LimeExplanation | null;
+  xai_caveats?: string[];
   explanation_narrative?: string;
   input_data?: Record<string, any>;
 }
@@ -87,6 +112,14 @@ export interface NutrientAnalysisItem {
 export interface SoilHealthResult {
   status: string;
   fertility_class: 'High' | 'Medium' | 'Low';
+  ml_assessment?: {
+    available: boolean;
+    predicted_class: string | null;
+    confidence: number | null;
+    model_name: string | null;
+    probabilities?: Record<string, number>;
+  };
+  caveat?: string;
   score: number;
   ph: number;
   organic_matter: number;
@@ -109,6 +142,13 @@ export interface SoilHealthResult {
 
 export interface IrrigationResult {
   priority: 'High' | 'Medium' | 'Low';
+  ml_prediction?: {
+    available: boolean;
+    predicted_need: string | null;
+    confidence: number | null;
+    model_name: string | null;
+  };
+  caveat?: string;
   irrigation_required: string;
   is_required?: boolean;
   next_irrigation_time: string;
@@ -157,6 +197,13 @@ export interface OrganicAlternatives {
 
 export interface FertilizerResult {
   crop?: string;
+  ml_prediction?: {
+    available: boolean;
+    predicted_usage: number | null;
+    intensity_category: string | null;
+    model_name: string | null;
+  };
+  caveat?: string;
   recommendations: string[];
   soil_npk?: Record<string, number>;
   target_npk?: Record<string, number>;
@@ -187,6 +234,21 @@ export interface HazardRiskResult {
   high_risk_count?: number;
 }
 
+export interface ConflictFlag {
+  code: string;
+  severity: 'info' | 'warning' | 'critical';
+  modules: string[];
+  message: string;
+  resolution_note: string;
+}
+
+export interface WorkflowStage {
+  stage_number: number;
+  stage_name: string;
+  status: string;
+  summary: string;
+}
+
 export interface AdvisoryResult {
   crop_name: string;
   crop_profile?: Record<string, any>;
@@ -195,6 +257,9 @@ export interface AdvisoryResult {
   fertilizer: FertilizerResult;
   risks: HazardRiskResult;
   crop_comparison?: CropComparisonMatrix;
+  conflict_flags?: ConflictFlag[];
+  workflow_stages?: WorkflowStage[];
+  limitations?: string[];
 }
 
 export interface PredictResponse {
@@ -317,4 +382,17 @@ export interface HistoryResponse {
   history: HistoryRecord[];
   count?: number;
   total?: number;
+}
+
+export interface ExperimentsSummaryResponse {
+  status: 'success' | 'error';
+  experiments: {
+    environment: Record<string, any>;
+    preprocessing: Record<string, any>;
+    modules: Record<string, {
+      metrics: Record<string, any>;
+      benchmark: Record<string, any>[];
+    }>;
+    xai_evaluation: Record<string, any>;
+  };
 }

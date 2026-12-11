@@ -10,6 +10,7 @@ import {
   WeatherResponse,
   HistoryResponse,
   HistoryRecord,
+  ExperimentsSummaryResponse,
 } from '@/types/api';
 
 const BASE_URL = typeof window !== 'undefined'
@@ -139,5 +140,18 @@ export const api = {
     a.click();
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
+  },
+
+  /**
+   * Fetch 4-module experimental benchmarks, XAI stability, and dataset audit.
+   */
+  async fetchExperiments(): Promise<ExperimentsSummaryResponse> {
+    const res = await fetch(`${BASE_URL}/api/v1/experiments`, { method: 'GET' });
+    return handleResponse<ExperimentsSummaryResponse>(res);
+  },
+
+  async fetchAudit(): Promise<{ status: string; audit: Record<string, any>; preprocessing: Record<string, any> }> {
+    const res = await fetch(`${BASE_URL}/api/v1/experiments/audit`, { method: 'GET' });
+    return handleResponse(res);
   },
 };
