@@ -31,15 +31,15 @@ export function ScenarioPresetsBar({
   }));
 
   return (
-    <div className="bg-white border border-emerald-200/80 rounded-2xl p-5 sm:p-6 mb-8 shadow-soft">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-emerald-50">
+    <div id="presets" className="surface-card p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
         <div>
-          <div className="flex items-center gap-2 text-agri-800 font-extrabold text-base">
-            <Sparkles className="w-5 h-5 text-agri-600" />
+          <div className="flex items-center gap-2 text-slate-900 font-extrabold text-sm">
+            <Sparkles className="w-4 h-4 text-agri-600" />
             <span>Quick Farm Scenario Presets</span>
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Select a verified regional scenario to pre-fill all 22 agronomic parameters instantly, or use the quick-fill baseline.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Pre-fill all 22 agronomic variables from regional benchmarks, or load the Rice baseline.
           </p>
         </div>
 
