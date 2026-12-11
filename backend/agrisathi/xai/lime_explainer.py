@@ -109,7 +109,12 @@ def explain_module_lime(
         )
         raw_pairs = exp.as_list()
         local_pred = float(exp.local_pred[0]) if hasattr(exp, "local_pred") and len(exp.local_pred) else 0.0
-        intercept = float(exp.intercept[0]) if isinstance(exp.intercept, (list, np.ndarray)) else float(exp.intercept)
+        if isinstance(exp.intercept, dict):
+            intercept = float(next(iter(exp.intercept.values()), 0.0))
+        elif isinstance(exp.intercept, (list, np.ndarray)):
+            intercept = float(exp.intercept[0])
+        else:
+            intercept = float(exp.intercept)
         resolved_label = "fertilizer_usage"
 
     local_r2 = round(float(getattr(exp, "score", 0.0)), 4)
