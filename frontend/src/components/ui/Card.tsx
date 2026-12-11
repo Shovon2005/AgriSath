@@ -9,7 +9,7 @@ export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'bg-white border border-slate-200/85 rounded-2xl p-5 sm:p-6 shadow-soft transition-all duration-200',
+        'bg-white border border-neutral-200/90 rounded-xl p-5 shadow-xs',
         className
       )}
       {...props}
@@ -22,7 +22,7 @@ export function Card({ className, children, ...props }: CardProps) {
 export function CardFooter({ className, children, ...props }: CardProps) {
   return (
     <div
-      className={cn('pt-4 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3', className)}
+      className={cn('pt-4 mt-4 border-t border-neutral-200/70 flex flex-wrap items-center justify-between gap-3', className)}
       {...props}
     >
       {children}
@@ -41,7 +41,6 @@ export interface CardHeaderProps {
 
 export function CardHeader({
   icon,
-  iconBgClass = 'bg-agri-100 text-agri-800',
   title,
   subtitle,
   badge,
@@ -50,27 +49,18 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100',
+        'flex flex-wrap items-start justify-between gap-3 pb-3.5 mb-4 border-b border-neutral-200/70',
         className
       )}
     >
-      <div className="flex items-center gap-3.5">
-        {icon && (
-          <div
-            className={cn(
-              'w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-sm',
-              iconBgClass
-            )}
-          >
-            {icon}
-          </div>
-        )}
+      <div className="flex items-start gap-2.5">
+        {icon && <span className="text-neutral-500 mt-0.5 shrink-0">{icon}</span>}
         <div>
-          <h3 className="text-lg font-extrabold text-slate-900 tracking-tight m-0">
+          <h3 className="text-sm sm:text-base font-semibold text-neutral-900 tracking-tight m-0">
             {title}
           </h3>
           {subtitle && (
-            <p className="text-xs text-slate-500 font-medium m-0 mt-0.5">
+            <p className="text-xs text-neutral-500 m-0 mt-0.5 leading-snug">
               {subtitle}
             </p>
           )}
