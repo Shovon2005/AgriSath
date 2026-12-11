@@ -7,6 +7,19 @@ from typing import Dict, Any
 import pandas as pd
 
 
+def _df_to_markdown(df: pd.DataFrame) -> str:
+    """Render a DataFrame as a GitHub-flavored Markdown table without requiring tabulate."""
+    headers = [str(c) for c in df.columns]
+    lines = [
+        "| " + " | ".join(headers) + " |",
+        "| " + " | ".join(["---"] * len(headers)) + " |",
+    ]
+    for _, row in df.iterrows():
+        cells = [str(row[c]).replace("\n", " ") for c in df.columns]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def export_paper_tables(summary: Dict[str, Any], tables_dir: Path) -> None:
     """Export Dataset Description, Model Comparison, and XAI Evaluation tables."""
     tables_dir.mkdir(parents=True, exist_ok=True)
@@ -31,7 +44,7 @@ def export_paper_tables(summary: Dict[str, Any], tables_dir: Path) -> None:
 
     df_results = pd.DataFrame(results_rows)
     df_results.to_csv(tables_dir / "results_summary.csv", index=False)
-    (tables_dir / "results_summary.md").write_text(df_results.to_markdown(index=False), encoding="utf-8")
+    (tables_dir / "results_summary.md").write_text(_df_to_markdown(df_results), encoding="utf-8")
 
     # 2. Per-Module Benchmark Tables
     for mod_key, mod_data in modules.items():
@@ -39,7 +52,7 @@ def export_paper_tables(summary: Dict[str, Any], tables_dir: Path) -> None:
         if bench:
             df_b = pd.DataFrame(bench)
             df_b.to_csv(tables_dir / f"{mod_key}_benchmark.csv", index=False)
-            (tables_dir / f"{mod_key}_benchmark.md").write_text(df_b.to_markdown(index=False), encoding="utf-8")
+            (tables_dir / f"{mod_key}_benchmark.md").write_text(_df_to_markdown(df_b), encoding="utf-8")
 
     # 3. XAI Evaluation Table (Section V.D)
     xai_rows = []
@@ -58,4 +71,4 @@ def export_paper_tables(summary: Dict[str, Any], tables_dir: Path) -> None:
 
     df_xai = pd.DataFrame(xai_rows)
     df_xai.to_csv(tables_dir / "xai_evaluation.csv", index=False)
-    (tables_dir / "xai_evaluation.md").write_text(df_xai.to_markdown(index=False), encoding="utf-8")
+    (tables_dir / "xai_evaluation.md").write_text(_df_to_markdown(df_xai), encoding="utf-8")

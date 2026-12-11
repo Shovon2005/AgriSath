@@ -1,0 +1,1926 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-11T21:01:28.661573+00:00",
+    "python_version": "3.10.22",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "processor": "arm",
+    "random_state": 42,
+    "libraries": {
+      "scikit-learn": "1.7.2",
+      "shap": "0.49.1",
+      "pandas": "2.3.3",
+      "numpy": "2.2.6"
+    }
+  },
+  "preprocessing": {
+    "dataset_name": "Crop_recommendationV2.csv",
+    "total_records": 2200,
+    "duplicate_rows": 0,
+    "near_duplicate_rows": 0,
+    "missing_values_total": 0,
+    "outlier_counts": {
+      "N": 0,
+      "P": 138,
+      "K": 200,
+      "temperature": 86,
+      "humidity": 30,
+      "ph": 57,
+      "rainfall": 100,
+      "soil_moisture": 0,
+      "soil_type": 0,
+      "sunlight_exposure": 0,
+      "wind_speed": 0,
+      "co2_concentration": 0,
+      "organic_matter": 0,
+      "irrigation_frequency": 0,
+      "crop_density": 0,
+      "pest_pressure": 0,
+      "fertilizer_usage": 0,
+      "growth_stage": 0,
+      "urban_area_proximity": 0,
+      "water_source_type": 0,
+      "frost_risk": 0,
+      "water_usage_efficiency": 0
+    },
+    "train_records": 1760,
+    "val_records": 0,
+    "test_records": 440,
+    "split_strategy": "stratified_80_20",
+    "random_state": 42,
+    "leakage_free_verified": true,
+    "notes": [
+      "Train/test split performed prior to fitting OneHotEncoder and StandardScaler.",
+      "Outliers retained and documented via IQR/Z-score bounds without silent mutation."
+    ],
+    "metadata": {
+      "units_documented": true
+    }
+  },
+  "modules": {
+    "soil": {
+      "metrics": {
+        "selected_model": "DecisionTreeClassifier",
+        "hyperparameters": {
+          "max_depth": 10,
+          "random_state": 42
+        },
+        "accuracy": 0.9863636363636363,
+        "precision_macro": 0.9907695558629168,
+        "recall_macro": 0.9767544497793298,
+        "f1_macro": 0.9835061344470093,
+        "f1_weighted": 0.9863183892778232,
+        "cv_accuracy_mean": 0.9574,
+        "cv_f1_macro_mean": 0.9478,
+        "sample_count": 2200,
+        "train_samples": 1760,
+        "test_samples": 440,
+        "n_classes": 3,
+        "classes": [
+          "Low",
+          "Moderate",
+          "Optimal"
+        ],
+        "confusion_matrix": [
+          [
+            55,
+            3,
+            0
+          ],
+          [
+            0,
+            236,
+            1
+          ],
+          [
+            0,
+            2,
+            143
+          ]
+        ],
+        "classification_report": {
+          "Low": {
+            "precision": 1.0,
+            "recall": 0.9482758620689655,
+            "f1-score": 0.9734513274336283,
+            "support": 58.0
+          },
+          "Moderate": {
+            "precision": 0.979253112033195,
+            "recall": 0.9957805907172996,
+            "f1-score": 0.9874476987447699,
+            "support": 237.0
+          },
+          "Optimal": {
+            "precision": 0.9930555555555556,
+            "recall": 0.9862068965517241,
+            "f1-score": 0.9896193771626297,
+            "support": 145.0
+          },
+          "accuracy": 0.9863636363636363,
+          "macro avg": {
+            "precision": 0.9907695558629168,
+            "recall": 0.9767544497793298,
+            "f1-score": 0.9835061344470093,
+            "support": 440.0
+          },
+          "weighted avg": {
+            "precision": 0.9865364616077789,
+            "recall": 0.9863636363636363,
+            "f1-score": 0.9863183892778232,
+            "support": 440.0
+          }
+        },
+        "random_state": 42,
+        "cv_folds": 5,
+        "module": "soil_assessment",
+        "target_definition": "Indicator-based soil status (Low/Moderate/Optimal) from NPK, pH, OM, moisture"
+      },
+      "benchmark": [
+        {
+          "model_name": "DummyBaseline",
+          "hyperparameters": {
+            "strategy": "most_frequent"
+          },
+          "cv_accuracy_mean": 0.5381,
+          "cv_accuracy_std": 0.0014,
+          "cv_f1_macro_mean": 0.2332,
+          "test_accuracy": 0.5386,
+          "test_precision_macro": 0.1795,
+          "test_recall_macro": 0.3333,
+          "test_f1_macro": 0.2334,
+          "test_f1_weighted": 0.3771,
+          "train_seconds": 0.6123,
+          "is_baseline": true
+        },
+        {
+          "model_name": "LogisticRegression",
+          "hyperparameters": {
+            "max_iter": 1000,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.7034,
+          "cv_accuracy_std": 0.0124,
+          "cv_f1_macro_mean": 0.6475,
+          "test_accuracy": 0.7136,
+          "test_precision_macro": 0.7121,
+          "test_recall_macro": 0.6671,
+          "test_f1_macro": 0.6856,
+          "test_f1_weighted": 0.7112,
+          "train_seconds": 0.4118,
+          "is_baseline": false
+        },
+        {
+          "model_name": "DecisionTreeClassifier",
+          "hyperparameters": {
+            "max_depth": 10,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.9574,
+          "cv_accuracy_std": 0.0219,
+          "cv_f1_macro_mean": 0.9478,
+          "test_accuracy": 0.9864,
+          "test_precision_macro": 0.9908,
+          "test_recall_macro": 0.9768,
+          "test_f1_macro": 0.9835,
+          "test_f1_weighted": 0.9863,
+          "train_seconds": 0.4308,
+          "is_baseline": false
+        },
+        {
+          "model_name": "RandomForestClassifier",
+          "hyperparameters": {
+            "n_estimators": 200,
+            "max_depth": 12,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.9597,
+          "cv_accuracy_std": 0.0094,
+          "cv_f1_macro_mean": 0.9473,
+          "test_accuracy": 0.9773,
+          "test_precision_macro": 0.9757,
+          "test_recall_macro": 0.959,
+          "test_f1_macro": 0.9669,
+          "test_f1_weighted": 0.977,
+          "train_seconds": 0.7113,
+          "is_baseline": false
+        },
+        {
+          "model_name": "HistGradientBoostingClassifier",
+          "hyperparameters": {
+            "max_iter": 200,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.979,
+          "cv_accuracy_std": 0.0082,
+          "cv_f1_macro_mean": 0.9708,
+          "test_accuracy": 0.9864,
+          "test_precision_macro": 0.987,
+          "test_recall_macro": 0.9733,
+          "test_f1_macro": 0.9799,
+          "test_f1_weighted": 0.9863,
+          "train_seconds": 1.7132,
+          "is_baseline": false
+        }
+      ]
+    },
+    "crop": {
+      "metrics": {
+        "selected_model": "RandomForestClassifier",
+        "hyperparameters": {
+          "n_estimators": 300,
+          "random_state": 42
+        },
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0,
+        "f1_weighted": 1.0,
+        "cv_accuracy_mean": 0.9926,
+        "cv_f1_macro_mean": 0.9926,
+        "sample_count": 2200,
+        "train_samples": 1760,
+        "test_samples": 440,
+        "n_classes": 22,
+        "classes": [
+          "apple",
+          "banana",
+          "blackgram",
+          "chickpea",
+          "coconut",
+          "coffee",
+          "cotton",
+          "grapes",
+          "jute",
+          "kidneybeans",
+          "lentil",
+          "maize",
+          "mango",
+          "mothbeans",
+          "mungbean",
+          "muskmelon",
+          "orange",
+          "papaya",
+          "pigeonpeas",
+          "pomegranate",
+          "rice",
+          "watermelon"
+        ],
+        "confusion_matrix": [
+          [
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            20
+          ]
+        ],
+        "classification_report": {
+          "apple": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "banana": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "blackgram": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "chickpea": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "coconut": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "coffee": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "cotton": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "grapes": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "jute": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "kidneybeans": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "lentil": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "maize": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "mango": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "mothbeans": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "mungbean": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "muskmelon": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "orange": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "papaya": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "pigeonpeas": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "pomegranate": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "rice": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "watermelon": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 20.0
+          },
+          "accuracy": 1.0,
+          "macro avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 440.0
+          },
+          "weighted avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 440.0
+          }
+        },
+        "random_state": 42,
+        "cv_folds": 5,
+        "module": "crop_recommendation",
+        "target_definition": "22-class crop label from soil and climatic attributes"
+      },
+      "benchmark": [
+        {
+          "model_name": "DummyBaseline",
+          "hyperparameters": {
+            "strategy": "most_frequent"
+          },
+          "cv_accuracy_mean": 0.0455,
+          "cv_accuracy_std": 0.0,
+          "cv_f1_macro_mean": 0.004,
+          "test_accuracy": 0.0455,
+          "test_precision_macro": 0.0021,
+          "test_recall_macro": 0.0455,
+          "test_f1_macro": 0.004,
+          "test_f1_weighted": 0.004,
+          "train_seconds": 0.0269,
+          "is_baseline": true
+        },
+        {
+          "model_name": "LogisticRegression",
+          "hyperparameters": {
+            "max_iter": 1000,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.9415,
+          "cv_accuracy_std": 0.0125,
+          "cv_f1_macro_mean": 0.9415,
+          "test_accuracy": 0.9568,
+          "test_precision_macro": 0.958,
+          "test_recall_macro": 0.9568,
+          "test_f1_macro": 0.9563,
+          "test_f1_weighted": 0.9563,
+          "train_seconds": 0.0562,
+          "is_baseline": false
+        },
+        {
+          "model_name": "KNeighborsClassifier",
+          "hyperparameters": {
+            "n_neighbors": 7
+          },
+          "cv_accuracy_mean": 0.5892,
+          "cv_accuracy_std": 0.0167,
+          "cv_f1_macro_mean": 0.5828,
+          "test_accuracy": 0.5682,
+          "test_precision_macro": 0.5873,
+          "test_recall_macro": 0.5682,
+          "test_f1_macro": 0.5529,
+          "test_f1_weighted": 0.5529,
+          "train_seconds": 0.0413,
+          "is_baseline": false
+        },
+        {
+          "model_name": "DecisionTreeClassifier",
+          "hyperparameters": {
+            "max_depth": null,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.983,
+          "cv_accuracy_std": 0.0065,
+          "cv_f1_macro_mean": 0.9829,
+          "test_accuracy": 0.9841,
+          "test_precision_macro": 0.9847,
+          "test_recall_macro": 0.9841,
+          "test_f1_macro": 0.9841,
+          "test_f1_weighted": 0.9841,
+          "train_seconds": 0.0535,
+          "is_baseline": false
+        },
+        {
+          "model_name": "ExtraTreesClassifier",
+          "hyperparameters": {
+            "n_estimators": 300,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.9875,
+          "cv_accuracy_std": 0.0064,
+          "cv_f1_macro_mean": 0.9874,
+          "test_accuracy": 0.9932,
+          "test_precision_macro": 0.9937,
+          "test_recall_macro": 0.9932,
+          "test_f1_macro": 0.9932,
+          "test_f1_weighted": 0.9932,
+          "train_seconds": 0.4912,
+          "is_baseline": false
+        },
+        {
+          "model_name": "RandomForestClassifier",
+          "hyperparameters": {
+            "n_estimators": 300,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.9926,
+          "cv_accuracy_std": 0.0058,
+          "cv_f1_macro_mean": 0.9926,
+          "test_accuracy": 1.0,
+          "test_precision_macro": 1.0,
+          "test_recall_macro": 1.0,
+          "test_f1_macro": 1.0,
+          "test_f1_weighted": 1.0,
+          "train_seconds": 0.7374,
+          "is_baseline": false
+        },
+        {
+          "model_name": "HistGradientBoostingClassifier",
+          "hyperparameters": {
+            "max_iter": 200,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.9881,
+          "cv_accuracy_std": 0.0033,
+          "cv_f1_macro_mean": 0.988,
+          "test_accuracy": 0.9909,
+          "test_precision_macro": 0.9915,
+          "test_recall_macro": 0.9909,
+          "test_f1_macro": 0.9909,
+          "test_f1_weighted": 0.9909,
+          "train_seconds": 5.1615,
+          "is_baseline": false
+        }
+      ]
+    },
+    "irrigation": {
+      "metrics": {
+        "selected_model": "DecisionTreeClassifier",
+        "hyperparameters": {
+          "max_depth": 10,
+          "random_state": 42
+        },
+        "accuracy": 0.36363636363636365,
+        "precision_macro": 0.36563283360496773,
+        "recall_macro": 0.36378993057758935,
+        "f1_macro": 0.36238230982257696,
+        "f1_weighted": 0.3624231757679783,
+        "cv_accuracy_mean": 0.3466,
+        "cv_f1_macro_mean": 0.3316,
+        "sample_count": 2200,
+        "train_samples": 1760,
+        "test_samples": 440,
+        "n_classes": 3,
+        "classes": [
+          "High",
+          "Low",
+          "Moderate"
+        ],
+        "confusion_matrix": [
+          [
+            62,
+            40,
+            43
+          ],
+          [
+            55,
+            46,
+            42
+          ],
+          [
+            62,
+            38,
+            52
+          ]
+        ],
+        "classification_report": {
+          "High": {
+            "precision": 0.3463687150837989,
+            "recall": 0.42758620689655175,
+            "f1-score": 0.38271604938271603,
+            "support": 145.0
+          },
+          "Low": {
+            "precision": 0.3709677419354839,
+            "recall": 0.32167832167832167,
+            "f1-score": 0.3445692883895131,
+            "support": 143.0
+          },
+          "Moderate": {
+            "precision": 0.3795620437956204,
+            "recall": 0.34210526315789475,
+            "f1-score": 0.35986159169550175,
+            "support": 152.0
+          },
+          "accuracy": 0.36363636363636365,
+          "macro avg": {
+            "precision": 0.36563283360496773,
+            "recall": 0.36378993057758935,
+            "f1-score": 0.36238230982257696,
+            "support": 440.0
+          },
+          "weighted avg": {
+            "precision": 0.36583018509286214,
+            "recall": 0.36363636363636365,
+            "f1-score": 0.3624231757679783,
+            "support": 440.0
+          }
+        },
+        "random_state": 42,
+        "cv_folds": 5,
+        "module": "smart_irrigation",
+        "target_definition": "Static-dataset irrigation need class (Low/Moderate/High) from irrigation_frequency; not a physically validated real-time ET/Kc controller"
+      },
+      "benchmark": [
+        {
+          "model_name": "DummyBaseline",
+          "hyperparameters": {
+            "strategy": "most_frequent"
+          },
+          "cv_accuracy_mean": 0.3449,
+          "cv_accuracy_std": 0.0014,
+          "cv_f1_macro_mean": 0.171,
+          "test_accuracy": 0.3455,
+          "test_precision_macro": 0.1152,
+          "test_recall_macro": 0.3333,
+          "test_f1_macro": 0.1712,
+          "test_f1_weighted": 0.1774,
+          "train_seconds": 0.0374,
+          "is_baseline": true
+        },
+        {
+          "model_name": "LogisticRegression",
+          "hyperparameters": {
+            "max_iter": 1000,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.3386,
+          "cv_accuracy_std": 0.0094,
+          "cv_f1_macro_mean": 0.3335,
+          "test_accuracy": 0.3295,
+          "test_precision_macro": 0.3273,
+          "test_recall_macro": 0.3282,
+          "test_f1_macro": 0.3271,
+          "test_f1_weighted": 0.328,
+          "train_seconds": 0.0321,
+          "is_baseline": false
+        },
+        {
+          "model_name": "KNeighborsClassifier",
+          "hyperparameters": {
+            "n_neighbors": 7
+          },
+          "cv_accuracy_mean": 0.3182,
+          "cv_accuracy_std": 0.0131,
+          "cv_f1_macro_mean": 0.3161,
+          "test_accuracy": 0.325,
+          "test_precision_macro": 0.3258,
+          "test_recall_macro": 0.3248,
+          "test_f1_macro": 0.3247,
+          "test_f1_weighted": 0.325,
+          "train_seconds": 0.0288,
+          "is_baseline": false
+        },
+        {
+          "model_name": "DecisionTreeClassifier",
+          "hyperparameters": {
+            "max_depth": 10,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.3466,
+          "cv_accuracy_std": 0.0224,
+          "cv_f1_macro_mean": 0.3316,
+          "test_accuracy": 0.3636,
+          "test_precision_macro": 0.3656,
+          "test_recall_macro": 0.3638,
+          "test_f1_macro": 0.3624,
+          "test_f1_weighted": 0.3624,
+          "train_seconds": 0.0378,
+          "is_baseline": false
+        },
+        {
+          "model_name": "RandomForestClassifier",
+          "hyperparameters": {
+            "n_estimators": 200,
+            "max_depth": 12,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.3307,
+          "cv_accuracy_std": 0.015,
+          "cv_f1_macro_mean": 0.3291,
+          "test_accuracy": 0.3409,
+          "test_precision_macro": 0.3381,
+          "test_recall_macro": 0.3396,
+          "test_f1_macro": 0.3381,
+          "test_f1_weighted": 0.339,
+          "train_seconds": 0.4027,
+          "is_baseline": false
+        },
+        {
+          "model_name": "HistGradientBoostingClassifier",
+          "hyperparameters": {
+            "max_iter": 200,
+            "random_state": 42
+          },
+          "cv_accuracy_mean": 0.3165,
+          "cv_accuracy_std": 0.0135,
+          "cv_f1_macro_mean": 0.316,
+          "test_accuracy": 0.3114,
+          "test_precision_macro": 0.3111,
+          "test_recall_macro": 0.311,
+          "test_f1_macro": 0.311,
+          "test_f1_weighted": 0.3114,
+          "train_seconds": 2.2621,
+          "is_baseline": false
+        }
+      ]
+    },
+    "fertilizer": {
+      "metrics": {
+        "selected_model": "Ridge",
+        "hyperparameters": {
+          "alpha": 1.0,
+          "random_state": 42
+        },
+        "mae": 37.93273005861434,
+        "rmse": 43.37926474790582,
+        "r2": -0.011714791189062046,
+        "cv_mae_mean": 38.1099,
+        "cv_rmse_mean": 43.9104,
+        "cv_r2_mean": -0.0167,
+        "sample_count": 2200,
+        "train_samples": 1760,
+        "test_samples": 440,
+        "y_test_sample": [
+          79.628,
+          130.6158,
+          81.9317,
+          114.9822,
+          181.4135,
+          105.9728,
+          166.4032,
+          169.373,
+          94.5986,
+          192.716,
+          119.503,
+          177.5301,
+          169.7369,
+          170.1537,
+          151.805,
+          182.8818,
+          135.8812,
+          183.836,
+          94.4025,
+          63.1713,
+          152.1156,
+          142.1732,
+          157.6281,
+          107.3341,
+          73.0905,
+          79.6663,
+          90.327,
+          179.4027,
+          77.9546,
+          123.1137,
+          182.631,
+          192.6483,
+          159.0952,
+          81.8155,
+          189.4764,
+          93.7166,
+          138.8199,
+          111.9335,
+          197.4292,
+          77.5059,
+          178.7641,
+          150.2567,
+          124.2865,
+          50.5138,
+          179.9097,
+          191.4839,
+          94.6802,
+          174.8161,
+          106.2237,
+          130.0754
+        ],
+        "y_pred_sample": [
+          129.4853,
+          133.4305,
+          126.6586,
+          122.847,
+          127.2199,
+          126.3976,
+          121.7269,
+          120.8321,
+          127.417,
+          124.8858,
+          122.2772,
+          127.7912,
+          128.3207,
+          121.1266,
+          129.8998,
+          125.6281,
+          125.7834,
+          122.0858,
+          119.7795,
+          128.8257,
+          122.0326,
+          129.5117,
+          125.4826,
+          124.9768,
+          122.8379,
+          121.4554,
+          127.6174,
+          124.996,
+          121.438,
+          124.5558,
+          125.286,
+          124.3259,
+          122.8745,
+          123.1903,
+          124.8066,
+          119.2244,
+          124.0004,
+          122.9603,
+          124.681,
+          124.6781,
+          124.3128,
+          131.6393,
+          125.5356,
+          131.4149,
+          126.6936,
+          124.444,
+          125.6693,
+          127.9021,
+          128.3351,
+          127.0114
+        ],
+        "random_state": 42,
+        "cv_folds": 5,
+        "module": "fertilizer_recommendation",
+        "target_definition": "Dataset fertilizer_usage regression (kg/ha dataset units); not a field-calibrated quantitative application rate"
+      },
+      "benchmark": [
+        {
+          "model_name": "DummyBaseline",
+          "hyperparameters": {
+            "strategy": "mean"
+          },
+          "cv_mae_mean": 37.9891,
+          "cv_rmse_mean": 43.6835,
+          "cv_r2_mean": -0.0062,
+          "test_mae": 37.7794,
+          "test_rmse": 43.2371,
+          "test_r2": -0.0051,
+          "train_seconds": 0.0264,
+          "is_baseline": true
+        },
+        {
+          "model_name": "Ridge",
+          "hyperparameters": {
+            "alpha": 1.0,
+            "random_state": 42
+          },
+          "cv_mae_mean": 38.1099,
+          "cv_rmse_mean": 43.9104,
+          "cv_r2_mean": -0.0167,
+          "test_mae": 37.9327,
+          "test_rmse": 43.3793,
+          "test_r2": -0.0117,
+          "train_seconds": 0.0173,
+          "is_baseline": false
+        },
+        {
+          "model_name": "DecisionTreeRegressor",
+          "hyperparameters": {
+            "max_depth": 8,
+            "random_state": 42
+          },
+          "cv_mae_mean": 41.1476,
+          "cv_rmse_mean": 48.5177,
+          "cv_r2_mean": -0.2413,
+          "test_mae": 39.3378,
+          "test_rmse": 46.019,
+          "test_r2": -0.1386,
+          "train_seconds": 0.0332,
+          "is_baseline": false
+        },
+        {
+          "model_name": "RandomForestRegressor",
+          "hyperparameters": {
+            "n_estimators": 200,
+            "max_depth": 12,
+            "random_state": 42
+          },
+          "cv_mae_mean": 38.5301,
+          "cv_rmse_mean": 44.4835,
+          "cv_r2_mean": -0.0434,
+          "test_mae": 38.5922,
+          "test_rmse": 44.0165,
+          "test_r2": -0.0417,
+          "train_seconds": 1.2183,
+          "is_baseline": false
+        },
+        {
+          "model_name": "HistGradientBoostingRegressor",
+          "hyperparameters": {
+            "max_iter": 200,
+            "random_state": 42
+          },
+          "cv_mae_mean": 41.1324,
+          "cv_rmse_mean": 48.638,
+          "cv_r2_mean": -0.2473,
+          "test_mae": 40.7644,
+          "test_rmse": 47.4181,
+          "test_r2": -0.2089,
+          "train_seconds": 0.8146,
+          "is_baseline": false
+        }
+      ]
+    }
+  },
+  "xai_evaluation": {
+    "soil": {
+      "shap_explainer_type": "TreeExplainer",
+      "shap_background_samples": 50,
+      "shap_top_features": [
+        {
+          "feature": "Nitrogen (mg/kg)",
+          "raw_name": "numeric__N",
+          "contribution": 0.2494,
+          "shap_value": 0.2494,
+          "importance": 0.2494,
+          "impact_percentage": 37.29,
+          "direction": "positive"
+        },
+        {
+          "feature": "Soil Moisture (%)",
+          "raw_name": "numeric__soil_moisture",
+          "contribution": 0.1288,
+          "shap_value": 0.1288,
+          "importance": 0.1288,
+          "impact_percentage": 19.26,
+          "direction": "positive"
+        },
+        {
+          "feature": "Potassium (mg/kg)",
+          "raw_name": "numeric__K",
+          "contribution": 0.1098,
+          "shap_value": 0.1098,
+          "importance": 0.1098,
+          "impact_percentage": 16.42,
+          "direction": "positive"
+        },
+        {
+          "feature": "Phosphorus (mg/kg)",
+          "raw_name": "numeric__P",
+          "contribution": 0.089,
+          "shap_value": 0.089,
+          "importance": 0.089,
+          "impact_percentage": 13.31,
+          "direction": "positive"
+        },
+        {
+          "feature": "Organic Matter (%)",
+          "raw_name": "numeric__organic_matter",
+          "contribution": 0.0496,
+          "shap_value": 0.0496,
+          "importance": 0.0496,
+          "impact_percentage": 7.41,
+          "direction": "positive"
+        }
+      ],
+      "lime_local_fidelity_r2": 0.1573,
+      "lime_top_features": [
+        {
+          "feature": "Organic Matter (%)",
+          "rule": "numeric__organic_matter <= 3.12",
+          "raw_name": "numeric__organic_matter",
+          "contribution": -0.3125,
+          "importance": 0.3125,
+          "impact_percentage": 36.62,
+          "direction": "negative"
+        },
+        {
+          "feature": "Potassium (mg/kg)",
+          "rule": "32.00 < numeric__K <= 49.00",
+          "raw_name": "numeric__K",
+          "contribution": 0.1531,
+          "importance": 0.1531,
+          "impact_percentage": 17.94,
+          "direction": "positive"
+        },
+        {
+          "feature": "Soil Moisture (%)",
+          "rule": "numeric__soil_moisture > 25.24",
+          "raw_name": "numeric__soil_moisture",
+          "contribution": 0.131,
+          "importance": 0.131,
+          "impact_percentage": 15.35,
+          "direction": "positive"
+        },
+        {
+          "feature": "Soil pH (pH)",
+          "rule": "6.42 < numeric__ph <= 6.93",
+          "raw_name": "numeric__ph",
+          "contribution": 0.131,
+          "importance": 0.131,
+          "impact_percentage": 15.35,
+          "direction": "positive"
+        },
+        {
+          "feature": "Nitrogen (mg/kg)",
+          "rule": "numeric__N > 84.00",
+          "raw_name": "numeric__N",
+          "contribution": 0.1257,
+          "importance": 0.1257,
+          "impact_percentage": 14.73,
+          "direction": "positive"
+        }
+      ],
+      "shap_stability": {
+        "method": "SHAP",
+        "module": "soil",
+        "top_k_jaccard": 1.0,
+        "rank_correlation": 1.0,
+        "n_perturbations": 3,
+        "noise_scale": 0.02,
+        "is_stable": true
+      },
+      "lime_stability": {
+        "method": "LIME",
+        "module": "soil",
+        "top_k_jaccard": 0.4286,
+        "rank_correlation": 0.7091,
+        "n_perturbations": 2,
+        "noise_scale": 0.02,
+        "is_stable": false
+      }
+    },
+    "crop": {
+      "shap_explainer_type": "TreeExplainer",
+      "shap_background_samples": 50,
+      "shap_top_features": [
+        {
+          "feature": "Rainfall (mm)",
+          "raw_name": "numeric__rainfall",
+          "contribution": 0.1552,
+          "shap_value": 0.1552,
+          "importance": 0.1552,
+          "impact_percentage": 21.22,
+          "direction": "positive"
+        },
+        {
+          "feature": "Nitrogen (mg/kg)",
+          "raw_name": "numeric__N",
+          "contribution": 0.1389,
+          "shap_value": 0.1389,
+          "importance": 0.1389,
+          "impact_percentage": 18.98,
+          "direction": "positive"
+        },
+        {
+          "feature": "Relative Humidity (%)",
+          "raw_name": "numeric__humidity",
+          "contribution": 0.1093,
+          "shap_value": 0.1093,
+          "importance": 0.1093,
+          "impact_percentage": 14.94,
+          "direction": "positive"
+        },
+        {
+          "feature": "Potassium (mg/kg)",
+          "raw_name": "numeric__K",
+          "contribution": 0.1072,
+          "shap_value": 0.1072,
+          "importance": 0.1072,
+          "impact_percentage": 14.65,
+          "direction": "positive"
+        },
+        {
+          "feature": "Temperature (\u00b0C)",
+          "raw_name": "numeric__temperature",
+          "contribution": 0.093,
+          "shap_value": 0.093,
+          "importance": 0.093,
+          "impact_percentage": 12.72,
+          "direction": "positive"
+        }
+      ],
+      "lime_local_fidelity_r2": 0.4035,
+      "lime_top_features": [
+        {
+          "feature": "Rainfall (mm)",
+          "rule": "numeric__rainfall > 123.59",
+          "raw_name": "numeric__rainfall",
+          "contribution": 0.0636,
+          "importance": 0.0636,
+          "impact_percentage": 28.07,
+          "direction": "positive"
+        },
+        {
+          "feature": "Relative Humidity (%)",
+          "rule": "80.54 < numeric__humidity <= 89.91",
+          "raw_name": "numeric__humidity",
+          "contribution": 0.0513,
+          "importance": 0.0513,
+          "impact_percentage": 22.64,
+          "direction": "positive"
+        },
+        {
+          "feature": "Nitrogen (mg/kg)",
+          "rule": "numeric__N > 85.00",
+          "raw_name": "numeric__N",
+          "contribution": 0.0479,
+          "importance": 0.0479,
+          "impact_percentage": 21.18,
+          "direction": "positive"
+        },
+        {
+          "feature": "Potassium (mg/kg)",
+          "rule": "32.00 < numeric__K <= 49.00",
+          "raw_name": "numeric__K",
+          "contribution": 0.0352,
+          "importance": 0.0352,
+          "impact_percentage": 15.52,
+          "direction": "positive"
+        },
+        {
+          "feature": "Phosphorus (mg/kg)",
+          "rule": "28.00 < numeric__P <= 51.00",
+          "raw_name": "numeric__P",
+          "contribution": 0.0285,
+          "importance": 0.0285,
+          "impact_percentage": 12.59,
+          "direction": "positive"
+        }
+      ],
+      "shap_stability": {
+        "method": "SHAP",
+        "module": "crop",
+        "top_k_jaccard": 1.0,
+        "rank_correlation": 0.9442,
+        "n_perturbations": 3,
+        "noise_scale": 0.02,
+        "is_stable": true
+      },
+      "lime_stability": {
+        "method": "LIME",
+        "module": "crop",
+        "top_k_jaccard": 0.8334,
+        "rank_correlation": 0.6,
+        "n_perturbations": 2,
+        "noise_scale": 0.02,
+        "is_stable": true
+      }
+    },
+    "irrigation": {
+      "shap_explainer_type": "TreeExplainer",
+      "shap_background_samples": 50,
+      "shap_top_features": [
+        {
+          "feature": "Sunlight Exposure (hours/day)",
+          "raw_name": "numeric__sunlight_exposure",
+          "contribution": -0.0197,
+          "shap_value": -0.0197,
+          "importance": 0.0197,
+          "impact_percentage": 23.0,
+          "direction": "negative"
+        },
+        {
+          "feature": "Wind Speed (m/s)",
+          "raw_name": "numeric__wind_speed",
+          "contribution": 0.0133,
+          "shap_value": 0.0133,
+          "importance": 0.0133,
+          "impact_percentage": 15.56,
+          "direction": "positive"
+        },
+        {
+          "feature": "Growth Stage: Seedling",
+          "raw_name": "categorical__growth_stage_Seedling",
+          "contribution": 0.0109,
+          "shap_value": 0.0109,
+          "importance": 0.0109,
+          "impact_percentage": 12.8,
+          "direction": "positive"
+        },
+        {
+          "feature": "Relative Humidity (%)",
+          "raw_name": "numeric__humidity",
+          "contribution": -0.0091,
+          "shap_value": -0.0091,
+          "importance": 0.0091,
+          "impact_percentage": 10.62,
+          "direction": "negative"
+        },
+        {
+          "feature": "Rainfall (mm)",
+          "raw_name": "numeric__rainfall",
+          "contribution": 0.0081,
+          "shap_value": 0.0081,
+          "importance": 0.0081,
+          "impact_percentage": 9.53,
+          "direction": "positive"
+        }
+      ],
+      "lime_local_fidelity_r2": 0.0405,
+      "lime_top_features": [
+        {
+          "feature": "Rainfall (mm)",
+          "rule": "numeric__rainfall > 123.03",
+          "raw_name": "numeric__rainfall",
+          "contribution": 0.0963,
+          "importance": 0.0963,
+          "impact_percentage": 32.2,
+          "direction": "positive"
+        },
+        {
+          "feature": "Wind Speed (m/s)",
+          "rule": "9.99 < numeric__wind_speed <= 15.00",
+          "raw_name": "numeric__wind_speed",
+          "contribution": -0.0722,
+          "importance": 0.0722,
+          "impact_percentage": 24.14,
+          "direction": "negative"
+        },
+        {
+          "feature": "Water Source: Canal",
+          "rule": "0.00 < categorical__water_source_type_Canal <= 1.00",
+          "raw_name": "categorical__water_source_type_Canal",
+          "contribution": 0.0613,
+          "importance": 0.0613,
+          "impact_percentage": 20.52,
+          "direction": "positive"
+        },
+        {
+          "feature": "Soil Type: Loamy",
+          "rule": "0.00 < categorical__soil_type_Loamy <= 1.00",
+          "raw_name": "categorical__soil_type_Loamy",
+          "contribution": 0.0383,
+          "importance": 0.0383,
+          "impact_percentage": 12.82,
+          "direction": "positive"
+        },
+        {
+          "feature": "Growth Stage: Flowering",
+          "rule": "categorical__growth_stage_Flowering <= 0.00",
+          "raw_name": "categorical__growth_stage_Flowering",
+          "contribution": -0.0309,
+          "importance": 0.0309,
+          "impact_percentage": 10.32,
+          "direction": "negative"
+        }
+      ],
+      "shap_stability": {
+        "method": "SHAP",
+        "module": "irrigation",
+        "top_k_jaccard": 0.3691,
+        "rank_correlation": 0.8736,
+        "n_perturbations": 3,
+        "noise_scale": 0.02,
+        "is_stable": false
+      },
+      "lime_stability": {
+        "method": "LIME",
+        "module": "irrigation",
+        "top_k_jaccard": 0.1805,
+        "rank_correlation": 0.1841,
+        "n_perturbations": 2,
+        "noise_scale": 0.02,
+        "is_stable": false
+      }
+    },
+    "fertilizer": {
+      "shap_explainer_type": "LinearExplainer",
+      "shap_background_samples": 50,
+      "shap_top_features": [
+        {
+          "feature": "Soil Moisture (%)",
+          "raw_name": "numeric__soil_moisture",
+          "contribution": -1.6496,
+          "shap_value": -1.6496,
+          "importance": 1.6496,
+          "impact_percentage": 16.95,
+          "direction": "negative"
+        },
+        {
+          "feature": "Growth Stage: Seedling",
+          "raw_name": "categorical__growth_stage_Seedling",
+          "contribution": 1.504,
+          "shap_value": 1.504,
+          "importance": 1.504,
+          "impact_percentage": 15.45,
+          "direction": "positive"
+        },
+        {
+          "feature": "Rainfall (mm)",
+          "raw_name": "numeric__rainfall",
+          "contribution": -1.3062,
+          "shap_value": -1.3062,
+          "importance": 1.3062,
+          "impact_percentage": 13.42,
+          "direction": "negative"
+        },
+        {
+          "feature": "Soil Type: Loamy",
+          "raw_name": "categorical__soil_type_Loamy",
+          "contribution": -1.1364,
+          "shap_value": -1.1364,
+          "importance": 1.1364,
+          "impact_percentage": 11.68,
+          "direction": "negative"
+        },
+        {
+          "feature": "Nitrogen (mg/kg)",
+          "raw_name": "numeric__N",
+          "contribution": -0.8635,
+          "shap_value": -0.8635,
+          "importance": 0.8635,
+          "impact_percentage": 8.87,
+          "direction": "negative"
+        }
+      ],
+      "lime_local_fidelity_r2": 0.2735,
+      "lime_top_features": [
+        {
+          "feature": "Growth Stage: Seedling",
+          "rule": "0.00 < categorical__growth_stage_Seedling <= 1.00",
+          "raw_name": "categorical__growth_stage_Seedling",
+          "contribution": 2.835,
+          "importance": 2.835,
+          "impact_percentage": 32.4,
+          "direction": "positive"
+        },
+        {
+          "feature": "Soil Type: Loamy",
+          "rule": "0.00 < categorical__soil_type_Loamy <= 1.00",
+          "raw_name": "categorical__soil_type_Loamy",
+          "contribution": -1.8352,
+          "importance": 1.8352,
+          "impact_percentage": 20.97,
+          "direction": "negative"
+        },
+        {
+          "feature": "Soil Moisture (%)",
+          "rule": "numeric__soil_moisture > 0.90",
+          "raw_name": "numeric__soil_moisture",
+          "contribution": -1.8254,
+          "importance": 1.8254,
+          "impact_percentage": 20.86,
+          "direction": "negative"
+        },
+        {
+          "feature": "Phosphorus (mg/kg)",
+          "rule": "-0.76 < numeric__P <= -0.07",
+          "raw_name": "numeric__P",
+          "contribution": 1.1696,
+          "importance": 1.1696,
+          "impact_percentage": 13.37,
+          "direction": "positive"
+        },
+        {
+          "feature": "Growth Stage: Vegetative",
+          "rule": "categorical__growth_stage_Vegetative <= 0.00",
+          "raw_name": "categorical__growth_stage_Vegetative",
+          "contribution": 1.086,
+          "importance": 1.086,
+          "impact_percentage": 12.41,
+          "direction": "positive"
+        }
+      ],
+      "shap_stability": {
+        "method": "SHAP",
+        "module": "fertilizer",
+        "top_k_jaccard": 1.0,
+        "rank_correlation": 0.987,
+        "n_perturbations": 3,
+        "noise_scale": 0.02,
+        "is_stable": true
+      },
+      "lime_stability": {
+        "method": "LIME",
+        "module": "fertilizer",
+        "top_k_jaccard": 0.4286,
+        "rank_correlation": 0.5,
+        "n_perturbations": 2,
+        "noise_scale": 0.02,
+        "is_stable": false
+      }
+    }
+  }
+}
