@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Sprout, History, PlusCircle, Wifi, WifiOff } from 'lucide-react';
+import { Sprout, History, PlusCircle, BarChart3, Wifi, WifiOff } from 'lucide-react';
 import { api } from '@/lib/api';
 
 export function Navbar() {
@@ -69,6 +69,14 @@ export function Navbar() {
           >
             <History className="w-4 h-4 text-agri-600" />
             <span>Past Reports</span>
+          </Link>
+
+          <Link
+            href="/benchmarks"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-agri-700 transition-colors"
+          >
+            <BarChart3 className="w-4 h-4 text-agri-600" />
+            <span>Benchmarks</span>
           </Link>
 
           {/* Live Communication Status Badge */}
