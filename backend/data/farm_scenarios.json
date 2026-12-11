@@ -3,7 +3,7 @@
   "scenarios": {
     "rice": {
       "key": "rice",
-      "title": "\ud83c\udf3e Wetland Rice",
+      "title": "Wetland Rice",
       "category": "Cereals",
       "badge_class": "preset-rice",
       "description": "High moisture alluvial clay soil with canal irrigation and monsoon rainfall.",
@@ -41,7 +41,7 @@
     },
     "chickpea": {
       "key": "chickpea",
-      "title": "\ud83e\udd5c Semi-Arid Chickpea",
+      "title": "Semi-Arid Chickpea",
       "category": "Pulses",
       "badge_class": "preset-chickpea",
       "description": "Low-nitrogen sandy-loam soil under cool winter climate with high phosphorus requirement.",
@@ -79,7 +79,7 @@
     },
     "cotton": {
       "key": "cotton",
-      "title": "\ud83c\udf3f Commercial Cotton",
+      "title": "Commercial Cotton",
       "category": "Fibre / Cash Crop",
       "badge_class": "preset-cotton",
       "description": "Black heavy clay soil with high nitrogen and warm summer temperatures.",
@@ -117,7 +117,7 @@
     },
     "maize": {
       "key": "maize",
-      "title": "\ud83c\udf3d Fertile Maize",
+      "title": "Fertile Maize",
       "category": "Cereals",
       "badge_class": "preset-maize",
       "description": "Well-drained loamy soil with balanced macronutrients under moderate precipitation.",
@@ -155,7 +155,7 @@
     },
     "alert": {
       "key": "alert",
-      "title": "\u26a0\ufe0f Multi-Risk Stress",
+      "title": "Multi-Risk Stress",
       "category": "Risk Simulation",
       "badge_class": "preset-alert",
       "description": "High temperature, low moisture, high pest pressure, and degraded saline soil.",
@@ -204,7 +204,7 @@
         "soil_type": "Loamy",
         "temperature": 20.0
       },
-      "title": "\ud83c\udf3e Test Wheat Scenario"
+      "title": "Test Wheat Scenario"
     }
   }
 }
