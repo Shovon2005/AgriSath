@@ -18,9 +18,11 @@ from agrisathi.core.schemas import (
 )
 from agrisathi.ml.explain import (
     explain_local_prediction,
+    explain_with_lime,
     generate_shap_waterfall,
     get_tree_explainer,
     _canonicalize_df,
+    XAI_CAVEATS,
 )
 from agrisathi.utils.logger import get_logger
 
@@ -154,6 +156,17 @@ class CropPredictor:
             model_step = self.pipeline.named_steps.get("model") if hasattr(self.pipeline, "named_steps") else self.pipeline
             model_name = type(model_step).__name__
 
+            try:
+                lime_explanation = explain_with_lime(
+                    pipeline=self.pipeline,
+                    input_df=input_df,
+                    predicted_crop=predicted_crop,
+                    top_k=top_k,
+                )
+            except Exception as lime_exc:
+                logger.warning("LIME explanation skipped: %s", lime_exc)
+                lime_explanation = None
+
             return {
                 "recommended_crop": predicted_crop,
                 "confidence": confidence,
@@ -166,6 +179,8 @@ class CropPredictor:
                 "top_three": top_three,
                 "important_features": explanations,
                 "waterfall": waterfall,
+                "lime_explanation": lime_explanation,
+                "xai_caveats": XAI_CAVEATS,
                 "explanation_narrative": waterfall.get("natural_language_explanation", ""),
                 "input_data": sanitized_data,
             }

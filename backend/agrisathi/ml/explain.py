@@ -514,3 +514,29 @@ def generate_waterfall_svg(waterfall_data: Dict[str, Any]) -> str:
     svg_lines.append('</svg>')
     return "\n".join(svg_lines)
 
+
+XAI_CAVEATS = [
+    "SHAP and LIME explain model behavior on the learned feature space; they do not prove causal relationships.",
+    "Feature attribution stability depends on local perturbations and background distribution.",
+    "Explanations do not guarantee agronomic correctness without field validation.",
+]
+
+
+def explain_with_lime(
+    pipeline,
+    input_df: pd.DataFrame,
+    predicted_crop: str,
+    top_k: int = 6,
+    num_samples: int = 400,
+) -> Dict[str, Any]:
+    """Delegate LIME local explanation to agrisathi.xai.lime_explainer."""
+    from agrisathi.xai.lime_explainer import explain_module_lime
+    return explain_module_lime(
+        pipeline=pipeline,
+        input_df=input_df,
+        module="crop",
+        target_label=predicted_crop,
+        top_k=top_k,
+        num_samples=num_samples,
+    )
+
