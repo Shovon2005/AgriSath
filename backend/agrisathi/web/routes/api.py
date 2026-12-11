@@ -3,8 +3,10 @@ RESTful JSON API Blueprint for AgriSathi.
 """
 
 import io
+import json
 from flask import Blueprint, request, jsonify, send_file
 from agrisathi import __version__
+from agrisathi.config import Config
 from agrisathi.core.schemas import safe_float
 from agrisathi.core.exceptions import ValidationError, AgriSathiError
 from agrisathi.ml.predictor import get_predictor
@@ -392,5 +394,39 @@ def get_history_item(record_id: int):
     return jsonify({
         "status": "success",
         "record": rec,
+    }), 200
+
+
+@api_bp.route("/experiments", methods=["GET"])
+def get_experiments_summary():
+    """Return 4-module benchmarks, XAI stability/fidelity metrics, and environment metadata."""
+    if not Config.EXPERIMENTS_SUMMARY_PATH.exists():
+        return jsonify({
+            "error": "Not Found",
+            "message": "Experiments summary not generated yet. Run backend/scripts/evaluate.py.",
+        }), 404
+    with open(Config.EXPERIMENTS_SUMMARY_PATH, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+    return jsonify({
+        "status": "success",
+        "experiments": summary,
+    }), 200
+
+
+@api_bp.route("/experiments/audit", methods=["GET"])
+def get_dataset_audit():
+    """Return Stage 1 & Stage 2 dataset audit and leakage-free preprocessing report."""
+    audit_data = {}
+    prep_data = {}
+    if Config.DATASET_AUDIT_PATH.exists():
+        with open(Config.DATASET_AUDIT_PATH, "r", encoding="utf-8") as f:
+            audit_data = json.load(f)
+    if Config.PREPROCESSING_REPORT_PATH.exists():
+        with open(Config.PREPROCESSING_REPORT_PATH, "r", encoding="utf-8") as f:
+            prep_data = json.load(f)
+    return jsonify({
+        "status": "success",
+        "audit": audit_data,
+        "preprocessing": prep_data,
     }), 200
 
