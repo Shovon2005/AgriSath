@@ -50,8 +50,8 @@ export default function ResultPage() {
           icon={<Sprout className="w-7 h-7" />}
           title="No Active Advisory Session"
           description="Run an analysis in the Decision Studio (or load a historical assessment) to inspect the 6-stage ML advisory, SHAP + LIME explanations, and conflict flags."
-          actionLabel="Open Decision Studio"
-          actionHref="/"
+          actionLabel="Open Input Workbench"
+          actionHref="/workbench"
         />
       </div>
     );
