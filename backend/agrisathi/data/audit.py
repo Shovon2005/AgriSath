@@ -46,3 +46,28 @@ def inspect_schema_and_missingness(
         "missing_pct_by_column": missing_pct,
         "units": units,
     }
+
+
+def detect_duplicates(
+    df: pd.DataFrame,
+    feature_cols: Optional[List[str]] = None,
+    round_decimals: int = 2,
+) -> Dict[str, Any]:
+    """Detect exact duplicate rows and rounded near-duplicate feature rows (Paper Section V.B)."""
+    exact_dups = int(df.duplicated().sum())
+    cols = feature_cols or [c for c in FEATURE_NAMES if c in df.columns]
+    feature_dups = int(df[cols].duplicated().sum()) if cols else 0
+
+    near_dups = 0
+    if cols:
+        rounded = df[cols].copy()
+        for col in rounded.select_dtypes(include=[np.number]).columns:
+            rounded[col] = rounded[col].round(round_decimals)
+        near_dups = int(rounded.duplicated().sum())
+
+    return {
+        "exact_duplicate_rows": exact_dups,
+        "feature_duplicate_rows": feature_dups,
+        "near_duplicate_rows": near_dups,
+        "round_decimals": round_decimals,
+    }
