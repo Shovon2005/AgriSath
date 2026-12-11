@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-echo "=== Setting up AgriSathi Decoupled Full-Stack Environment ==="
+echo "Setting up AgriSathi Full-Stack Environment"
 
 # 1. Backend Setup
 echo "[1/2] Setting up Python backend..."
@@ -29,7 +29,7 @@ fi
 echo "Verifying backend installation..."
 .venv/bin/python -c "import agrisathi; import sklearn; import shap; import flask; import reportlab; print('✓ AgriSathi backend environment ready!')"
 
-echo "=== AgriSathi Setup Completed Successfully ==="
+echo "AgriSathi Setup Completed Successfully"
 echo "To run the application:"
 echo "  1. Backend API:  make run-backend   (http://127.0.0.1:5001)"
 echo "  2. Next.js UI:   make run-frontend  (http://localhost:3000)"
