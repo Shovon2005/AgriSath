@@ -123,3 +123,59 @@ def investigate_outliers(
         "total_iqr_outliers": int(sum(iqr_counts.values())),
         "column_bounds": bounds,
     }
+
+
+def summarize_target_distributions(df: pd.DataFrame) -> Dict[str, Any]:
+    """Summarize target distributions for Crop, Soil, Irrigation, and Fertilizer."""
+    summary: Dict[str, Any] = {}
+
+    if "label" in df.columns:
+        counts = df["label"].astype(str).value_counts().to_dict()
+        summary["crop"] = {
+            "n_classes": len(counts),
+            "class_counts": {k: int(v) for k, v in counts.items()},
+            "min_class_count": int(min(counts.values())) if counts else 0,
+            "max_class_count": int(max(counts.values())) if counts else 0,
+            "is_balanced": len(set(counts.values())) == 1 if counts else False,
+        }
+
+    if "fertilizer_usage" in df.columns:
+        fert = df["fertilizer_usage"].dropna()
+        summary["fertilizer_usage"] = {
+            "count": int(len(fert)),
+            "mean": round(float(fert.mean()), 4),
+            "std": round(float(fert.std(ddof=0)), 4),
+            "min": round(float(fert.min()), 4),
+            "median": round(float(fert.median()), 4),
+            "max": round(float(fert.max()), 4),
+        }
+
+    if "irrigation_frequency" in df.columns:
+        irr = df["irrigation_frequency"].dropna()
+        summary["irrigation_frequency"] = {
+            "count": int(len(irr)),
+            "value_counts": {str(k): int(v) for k, v in irr.value_counts().sort_index().items()},
+        }
+
+    if "soil_moisture" in df.columns:
+        sm = df["soil_moisture"].dropna()
+        summary["soil_moisture"] = {
+            "count": int(len(sm)),
+            "mean": round(float(sm.mean()), 4),
+            "min": round(float(sm.min()), 4),
+            "max": round(float(sm.max()), 4),
+        }
+
+    return summary
+
+
+def run_full_dataset_audit(dataset_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Run complete Stage 1 & Stage 2 dataset audit on the configured CSV."""
+    path = dataset_path or Config.DATASET_PATH
+    df = pd.read_csv(path)
+    return {
+        "schema_and_missingness": inspect_schema_and_missingness(df, path),
+        "duplicates": detect_duplicates(df),
+        "outliers": investigate_outliers(df),
+        "target_distributions": summarize_target_distributions(df),
+    }
