@@ -1,42 +1,42 @@
-# AgriSathi | Precision Agriculture Intelligent Decision Support Platform
+# AgriSathi | Explainable AI Precision Agriculture Decision Support Framework
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
-[![Framework](https://img.shields.io/badge/Framework-Flask%203.x-green.svg)](https://flask.palletsprojects.com/)
-[![Machine Learning](https://img.shields.io/badge/ML-Scikit--Learn%20%7C%20SHAP-orange.svg)](https://scikit-learn.org/)
+[![Backend](https://img.shields.io/badge/Backend-Flask%203.x-green.svg)](https://flask.palletsprojects.com/)
+[![Frontend](https://img.shields.io/badge/Frontend-Next.js%2014-black.svg)](https://nextjs.org/)
+[![Machine Learning](https://img.shields.io/badge/ML-Scikit--Learn%20%7C%20SHAP%20%7C%20LIME-orange.svg)](https://scikit-learn.org/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-AgriSathi is an explainable AI-driven decision support framework engineered for precision agriculture. It synthesizes real-time soil chemistry, atmospheric telemetry, and farm management practices to deliver accurate multi-crop recommendations, localized feature contributions (SHAP XAI), commercial fertilizer dosing schedules (Urea, DAP, MOP), smart irrigation timing, and multi-hazard environmental risk diagnostics.
+AgriSathi is an **Explainable AI-Driven Intelligent Decision Support Framework for Integrated Soil Assessment, Smart Irrigation, and Crop-Fertilizer Recommendation in Precision Agriculture**.
+
+It implements a **6-stage modular workflow** with typed inter-module data contracts, leakage-free preprocessing, multi-model CV benchmarking across all 4 modules, dual XAI (**SHAP + LIME** with perturbation stability & local fidelity checks), explicit **inter-module conflict flagging**, and a **Next.js 14** + **Flask** full-stack interface.
+
+See [`docs/PAPER_TRACEABILITY.md`](docs/PAPER_TRACEABILITY.md) for the complete mapping from the research manuscript to code, datasets, tables, and plots.
 
 ---
 
-## System Architecture
+## Six-Stage System Architecture
 
 ```text
-                                 [ User / Client ]
-                                        │
-                         ┌──────────────┴──────────────┐
-                         ▼                             ▼
-                  Web UI (Flask)                RESTful JSON API
-                  GET / , POST /predict         POST /api/v1/predict
-                  POST /download-report         POST /api/v1/report
-                         │                             │
-                         └──────────────┬──────────────┘
-                                        ▼
-                          [ Core Input Validator ]
-                           (22 Bounds & Categoricals)
-                                        │
-                         ┌──────────────┴──────────────┐
-                         ▼                             ▼
-               [ ML Inference Engine ]      [ Agronomic Advisory Engine ]
-             • Random Forest Pipeline       • Soil Reaction & OM Health
-             • Top-5 Class Probabilities    • Crop-Tailored NPK Deficits
-             • Local SHAP TreeExplainer     • Evapotranspiration Irrigation
-                                            • Multi-Hazard Risk Matrix
-                         │                             │
-                         └──────────────┬──────────────┘
-                                        ▼
-                           [ ReportLab PDF Generator ]
-                             (Official Agronomic PDF)
+1. Data Collection (Soil NPK, pH, Moisture, Weather, Farm Context)
+        │
+        ▼
+2. Leakage-Free Preprocessing (Schema Audit, Duplicate/Outlier Check, Stratified Split)
+        │
+        ▼
+3. Soil Assessment Module (ML Classifier + NPK/pH/OM Indicators + Caveats)
+        │
+        ├──────────────────┬──────────────────┬──────────────────┐
+        ▼                  ▼                  ▼                  ▼
+4a. Crop ML         4b. Irrigation ML   4c. Fertilizer ML   Soil Insights
+(7-Model CV)        (Static-Data Need)  (Usage + Deficits)  (Texture & EC)
+        │                  │                  │                  │
+        └──────────────────┴──────────────────┴──────────────────┘
+                                    │
+                                    ▼
+5. Explainability Layer (SHAP + LIME Local Fidelity + Perturbation Stability)
+                                    │
+                                    ▼
+6. Integrated Decision Support (Conflict Flags + Limitations + Next.js UI + PDF)
 ```
 
 ---
