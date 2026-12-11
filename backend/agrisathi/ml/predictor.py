@@ -151,9 +151,17 @@ class CropPredictor:
                 explanation=explanation,
             )
 
+            model_step = self.pipeline.named_steps.get("model") if hasattr(self.pipeline, "named_steps") else self.pipeline
+            model_name = type(model_step).__name__
+
             return {
                 "recommended_crop": predicted_crop,
                 "confidence": confidence,
+                "model_name": model_name,
+                "caveat": (
+                    "Data-driven recommendation learned from benchmark tabular soil/climate features; "
+                    "not a guaranteed yield-maximizing or field-validated prescription."
+                ),
                 "probabilities": top_probabilities,
                 "top_three": top_three,
                 "important_features": explanations,
