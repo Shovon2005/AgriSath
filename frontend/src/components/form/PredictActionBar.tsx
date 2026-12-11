@@ -8,14 +8,15 @@ interface PredictActionBarProps {
 
 export function PredictActionBar({ isLoading }: PredictActionBarProps) {
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-card flex flex-wrap items-center justify-between gap-5 my-8">
-      <div className="max-w-xl">
-        <div className="flex items-center gap-2 text-agri-700 font-extrabold text-sm mb-1">
+    <div className="surface-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-emerald-200/80 bg-gradient-to-r from-white to-emerald-50/40">
+      <div className="max-w-xl space-y-1">
+        <div className="flex items-center gap-2 text-agri-800 font-extrabold text-sm">
           <ShieldCheck className="w-4 h-4 text-agri-600 shrink-0" />
-          <span>Secure Offline AI Inference &amp; TreeExplainer XAI</span>
+          <span>6-Stage AI Inference &amp; Dual XAI (SHAP + LIME)</span>
         </div>
-        <p className="text-xs text-slate-500 font-medium leading-relaxed m-0">
-          All 22 farm variables are checked against agronomic boundary envelopes before triggering Random Forest inference and multi-module advisory calculations.
+        <p className="text-xs text-slate-600 leading-relaxed">
+          Validates 22 farm parameters, runs Soil, Crop, Irrigation, and Fertilizer ML modules,
+          computes SHAP &amp; LIME explanations, and flags inter-module conflicts.
         </p>
       </div>
 
@@ -24,11 +25,11 @@ export function PredictActionBar({ isLoading }: PredictActionBarProps) {
         size="lg"
         variant="primary"
         isLoading={isLoading}
-        leftIcon={<Sparkles className="w-5 h-5" />}
-        rightIcon={<ArrowRight className="w-5 h-5" />}
-        className="text-base px-8 py-4 shadow-lg shadow-agri-800/30 font-extrabold w-full sm:w-auto"
+        leftIcon={<Sparkles className="w-4 h-4" />}
+        rightIcon={<ArrowRight className="w-4 h-4" />}
+        className="w-full sm:w-auto font-extrabold"
       >
-        Generate AI Advisory
+        Run 6-Stage AI Analysis
       </Button>
     </div>
   );
