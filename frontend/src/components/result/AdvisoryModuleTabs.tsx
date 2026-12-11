@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Mountain, Droplets, FlaskConical, AlertTriangle, LayoutGrid } from 'lucide-react';
 import { AdvisoryResult } from '@/types/api';
 import { SoilAssessmentPanel } from '@/components/result/SoilAssessmentPanel';
 import { IrrigationAdvisoryPanel } from '@/components/result/IrrigationAdvisoryPanel';
@@ -11,12 +10,12 @@ import { cn } from '@/lib/utils';
 
 type TabKey = 'all' | 'soil' | 'irrigation' | 'fertilizer' | 'risks';
 
-const TABS: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'all', label: 'All Modules', icon: LayoutGrid },
-  { key: 'soil', label: 'Soil Assessment', icon: Mountain },
-  { key: 'irrigation', label: 'Smart Irrigation', icon: Droplets },
-  { key: 'fertilizer', label: 'Fertilizer', icon: FlaskConical },
-  { key: 'risks', label: 'Risk Matrix', icon: AlertTriangle },
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'all', label: 'All Modules' },
+  { key: 'soil', label: 'Soil Assessment' },
+  { key: 'irrigation', label: 'Smart Irrigation' },
+  { key: 'fertilizer', label: 'Fertilizer Plan' },
+  { key: 'risks', label: 'Risk Matrix' },
 ];
 
 export function AdvisoryModuleTabs({ advisory }: { advisory: AdvisoryResult }) {
@@ -24,9 +23,8 @@ export function AdvisoryModuleTabs({ advisory }: { advisory: AdvisoryResult }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-1.5 bg-white border border-slate-200/85 p-1.5 rounded-2xl shadow-xs">
+      <div className="flex flex-wrap items-center gap-1 border-b border-neutral-200">
         {TABS.map((t) => {
-          const Icon = t.icon;
           const isActive = active === t.key;
           return (
             <button
@@ -34,20 +32,19 @@ export function AdvisoryModuleTabs({ advisory }: { advisory: AdvisoryResult }) {
               type="button"
               onClick={() => setActive(t.key)}
               className={cn(
-                'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition',
+                'px-3.5 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors',
                 isActive
-                  ? 'bg-agri-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'border-agri-700 text-neutral-950 font-semibold'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-900'
               )}
             >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{t.label}</span>
+              {t.label}
             </button>
           );
         })}
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         {(active === 'all' || active === 'soil') && advisory.soil && (
           <SoilAssessmentPanel soil={advisory.soil} />
         )}
