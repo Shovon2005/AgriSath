@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 interface PredictActionBarProps {
@@ -8,15 +8,13 @@ interface PredictActionBarProps {
 
 export function PredictActionBar({ isLoading }: PredictActionBarProps) {
   return (
-    <div className="surface-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-emerald-200/80 bg-gradient-to-r from-white to-emerald-50/40">
-      <div className="max-w-xl space-y-1">
-        <div className="flex items-center gap-2 text-agri-800 font-extrabold text-sm">
-          <ShieldCheck className="w-4 h-4 text-agri-600 shrink-0" />
-          <span>6-Stage AI Inference &amp; Dual XAI (SHAP + LIME)</span>
+    <div className="surface-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="max-w-lg space-y-0.5">
+        <div className="text-sm font-semibold text-neutral-900">
+          Run Soil, Crop, Irrigation &amp; Fertilizer Analysis
         </div>
-        <p className="text-xs text-slate-600 leading-relaxed">
-          Validates 22 farm parameters, runs Soil, Crop, Irrigation, and Fertilizer ML modules,
-          computes SHAP &amp; LIME explanations, and flags inter-module conflicts.
+        <p className="text-xs text-neutral-500">
+          Validates 22 inputs and computes SHAP + LIME feature attributions and conflict checks.
         </p>
       </div>
 
@@ -25,11 +23,10 @@ export function PredictActionBar({ isLoading }: PredictActionBarProps) {
         size="lg"
         variant="primary"
         isLoading={isLoading}
-        leftIcon={<Sparkles className="w-4 h-4" />}
         rightIcon={<ArrowRight className="w-4 h-4" />}
-        className="w-full sm:w-auto font-extrabold"
+        className="w-full sm:w-auto"
       >
-        Run 6-Stage AI Analysis
+        Run Analysis
       </Button>
     </div>
   );
