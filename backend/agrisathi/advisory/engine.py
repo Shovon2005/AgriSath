@@ -10,6 +10,59 @@ from agrisathi.advisory.fertilizer import calculate_fertilizer_guidance
 from agrisathi.advisory.irrigation import calculate_irrigation_advisory
 from agrisathi.advisory.risk import assess_environmental_risks
 from agrisathi.advisory.comparison import build_crop_comparison_matrix
+from agrisathi.advisory.conflicts import detect_inter_module_conflicts
+from agrisathi.contracts.decision_contracts import WorkflowStageStatus
+
+
+def build_workflow_stages(
+    sanitized_data: Dict[str, Any],
+    soil: Dict[str, Any],
+    recommended_crop: str,
+    irrigation: Dict[str, Any],
+    fertilizer: Dict[str, Any],
+    conflict_flags: List[Dict[str, Any]],
+    has_xai: bool = True,
+) -> List[Dict[str, Any]]:
+    """Build the 6-stage proposed AI workflow trace (Paper Fig. 2)."""
+    defaulted = sanitized_data.get("_defaulted_fields") or []
+    ood = sanitized_data.get("_ood_warnings") or []
+    soil_ml = (soil.get("ml_assessment") or {}).get("predicted_class") or soil.get("status")
+    irr_ml = (irrigation.get("ml_prediction") or {}).get("predicted_need") or irrigation.get("priority")
+    fert_ml = (fertilizer.get("ml_prediction") or {}).get("intensity_category") or "Calculated"
+
+    stages = [
+        WorkflowStageStatus(
+            stage_number=1,
+            stage_name="Data Collection",
+            summary=f"Captured soil, climate, and management inputs ({len(defaulted)} defaulted).",
+        ),
+        WorkflowStageStatus(
+            stage_number=2,
+            stage_name="Preprocessing",
+            summary=f"Validated schema, canonicalized categoricals, {len(ood)} OOD flag(s).",
+        ),
+        WorkflowStageStatus(
+            stage_number=3,
+            stage_name="Soil Assessment",
+            summary=f"Status: {soil_ml} (Score: {soil.get('score', 'N/A')}/100).",
+        ),
+        WorkflowStageStatus(
+            stage_number=4,
+            stage_name="ML Predictions",
+            summary=f"Crop: {recommended_crop}; Irrigation: {irr_ml}; Fertilizer: {fert_ml}.",
+        ),
+        WorkflowStageStatus(
+            stage_number=5,
+            stage_name="Explainability",
+            summary="SHAP + LIME local attributions with model-behavior caveats." if has_xai else "SHAP/LIME skipped.",
+        ),
+        WorkflowStageStatus(
+            stage_number=6,
+            stage_name="Decision Support",
+            summary=f"Integrated advisory generated with {len(conflict_flags)} conflict flag(s).",
+        ),
+    ]
+    return [s.model_dump() for s in stages]
 
 
 def generate_full_advisory(
@@ -19,7 +72,7 @@ def generate_full_advisory(
 ) -> Dict[str, Any]:
     """
     Coordinates all agronomic advisory sub-engines for the target recommended crop.
-    Also builds Top-3 crop suitability comparison matrix.
+    Also builds Top-3 crop suitability comparison matrix, conflict flags, and 6-stage trace.
     """
     crop_profile = get_crop_profile(recommended_crop)
 
@@ -31,6 +84,30 @@ def generate_full_advisory(
     crops_to_compare = top_crops if top_crops else [{"crop": recommended_crop, "percentage": 100.0}]
     comparison = build_crop_comparison_matrix(crops_to_compare, farm_data, limit=3)
 
+    conflict_flags = detect_inter_module_conflicts(
+        farm_data=farm_data,
+        crop_name=recommended_crop,
+        soil=soil,
+        irrigation=irrigation,
+        fertilizer=fertilizer,
+        risks=risks,
+    )
+    workflow_stages = build_workflow_stages(
+        sanitized_data=farm_data,
+        soil=soil,
+        recommended_crop=recommended_crop,
+        irrigation=irrigation,
+        fertilizer=fertilizer,
+        conflict_flags=conflict_flags,
+        has_xai=True,
+    )
+    limitations = [
+        soil.get("caveat", ""),
+        irrigation.get("caveat", ""),
+        fertilizer.get("caveat", ""),
+        "Explanations (SHAP/LIME) describe model behavior, not causal agronomic proof.",
+    ]
+
     return {
         "crop_name": recommended_crop,
         "crop_profile": crop_profile,
@@ -39,6 +116,9 @@ def generate_full_advisory(
         "irrigation": irrigation,
         "risks": risks,
         "crop_comparison": comparison,
+        "conflict_flags": conflict_flags,
+        "workflow_stages": workflow_stages,
+        "limitations": [lim for lim in limitations if lim],
     }
 
 
