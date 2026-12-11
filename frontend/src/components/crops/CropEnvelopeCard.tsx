@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sprout, Droplets, Sliders, Thermometer, FlaskConical } from 'lucide-react';
+import { Droplets, Sliders, Thermometer, FlaskConical } from 'lucide-react';
 import { CropProfile } from '@/types/api';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -26,18 +26,13 @@ export function CropEnvelopeCard({
   const tempRange = profile.temp_range ? `${profile.temp_range[0]}–${profile.temp_range[1]}°C` : '20–30°C';
 
   return (
-    <Card className="p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 transition">
+    <Card className="p-4 flex flex-col justify-between gap-4 hover:border-neutral-300 transition-colors">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-agri-700 flex items-center justify-center shrink-0">
-              <Sprout className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-extrabold text-slate-900 capitalize">{title}</h3>
-              <div className="text-[11px] text-slate-500 font-medium">
-                {profile.category || 'Field Crop'} &bull; {profile.season || 'Whole Year'}
-              </div>
+          <div>
+            <h3 className="text-sm sm:text-base font-bold text-neutral-900 capitalize">{title}</h3>
+            <div className="text-[11px] text-neutral-500 font-medium">
+              {profile.category || 'Field Crop'} · {profile.season || 'Whole Year'}
             </div>
           </div>
 
