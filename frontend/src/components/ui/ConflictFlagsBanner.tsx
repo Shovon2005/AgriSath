@@ -3,6 +3,7 @@
 import React from 'react';
 import { AlertTriangle, Info, ShieldAlert } from 'lucide-react';
 import { ConflictFlag } from '@/types/api';
+import { cn } from '@/lib/utils';
 
 interface ConflictFlagsBannerProps {
   conflicts?: ConflictFlag[];
@@ -17,19 +18,19 @@ export function ConflictFlagsBanner({ conflicts = [], limitations = [] }: Confli
   return (
     <div className="space-y-3">
       {conflicts.length > 0 && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-            <AlertTriangle className="h-4 w-4 text-amber-700" />
-            <span>Inter-Module Conflict & Uncertainty Flags ({conflicts.length})</span>
+        <div className="surface-card p-4 space-y-2.5 border-l-4 border-l-amber-500">
+          <div className="flex items-center gap-2 text-neutral-900 font-semibold text-xs uppercase tracking-wider">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <span>Inter-Module Conflict Flags ({conflicts.length})</span>
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-neutral-200/70">
             {conflicts.map((flag, idx) => (
               <div
                 key={`${flag.code}-${idx}`}
-                className="rounded-xl bg-white/90 border border-amber-200 p-3 text-xs space-y-1"
+                className="py-2.5 first:pt-1 last:pb-0 text-xs space-y-1"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-bold text-amber-900 flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono font-semibold text-neutral-900 flex items-center gap-1.5">
                     {flag.severity === 'critical' ? (
                       <ShieldAlert className="h-3.5 w-3.5 text-rose-600" />
                     ) : (
@@ -37,12 +38,19 @@ export function ConflictFlagsBanner({ conflicts = [], limitations = [] }: Confli
                     )}
                     {flag.code}
                   </span>
-                  <span className="uppercase tracking-wide text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                    {flag.modules.join(' + ')}
+                  <span
+                    className={cn(
+                      'text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border',
+                      flag.severity === 'critical'
+                        ? 'bg-rose-50 text-rose-800 border-rose-200'
+                        : 'bg-neutral-100 text-neutral-700 border-neutral-200'
+                    )}
+                  >
+                    {flag.modules.join(' / ')}
                   </span>
                 </div>
-                <p className="text-stone-800">{flag.message}</p>
-                <p className="text-stone-600 italic">Action: {flag.resolution_note}</p>
+                <p className="text-neutral-700">{flag.message}</p>
+                <p className="text-neutral-500">Note: {flag.resolution_note}</p>
               </div>
             ))}
           </div>
@@ -50,9 +58,9 @@ export function ConflictFlagsBanner({ conflicts = [], limitations = [] }: Confli
       )}
 
       {limitations.length > 0 && (
-        <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-700 space-y-1">
-          <div className="font-semibold text-stone-800">Scope & Dataset Limitations</div>
-          <ul className="list-disc pl-5 space-y-0.5">
+        <div className="surface-muted px-4 py-3 text-xs text-neutral-600 space-y-1">
+          <div className="font-semibold text-neutral-800">Dataset &amp; Methodological Limitations</div>
+          <ul className="list-disc pl-4 space-y-0.5">
             {limitations.map((lim, idx) => (
               <li key={idx}>{lim}</li>
             ))}
