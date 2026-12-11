@@ -9,7 +9,7 @@ from agrisathi.experiments.runner import run_all_experiments
 
 
 def main():
-    print("=== AgriSathi Full Experimental Evaluation Suite ===")
+    print("AgriSathi Full Experimental Evaluation Suite")
     summary = run_all_experiments(save_artifacts=True)
     for mod_key, mod_data in summary["modules"].items():
         m = mod_data["metrics"]

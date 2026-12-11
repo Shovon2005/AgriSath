@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-echo "=== Setting up AgriSathi Python Backend ==="
+echo "Setting up AgriSathi Python Backend"
 
 if command -v uv &> /dev/null; then
     uv venv ../.venv --python 3.10

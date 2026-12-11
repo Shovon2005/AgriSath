@@ -11,7 +11,7 @@ from agrisathi.ml.modules.fertilizer import train_and_benchmark_fertilizer
 
 
 def main():
-    print("=== AgriSathi 4-Module ML Training ===")
+    print("AgriSathi 4-Module ML Training")
     _, soil_m, _ = train_and_benchmark_soil()
     print(f"Soil Assessment ({soil_m['selected_model']}): Acc={soil_m['accuracy']*100:.2f}%, F1={soil_m['f1_macro']:.4f}")
     _, crop_m, _ = train_and_benchmark_crop()

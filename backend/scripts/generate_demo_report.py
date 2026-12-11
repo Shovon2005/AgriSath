@@ -10,7 +10,7 @@ from agrisathi.data.scenarios import get_scenario_parameters_map
 
 
 def main():
-    print("=== Generating Sample PDF Advisory Report ===")
+    print("Generating Sample PDF Advisory Report")
     scenarios = get_scenario_parameters_map()
     sample_payload = scenarios.get("rice", {})
 
