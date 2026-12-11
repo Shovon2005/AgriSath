@@ -56,17 +56,11 @@ export function FarmContextSection({
   };
 
   return (
-    <Card className="border-sky-100">
+    <Card>
       <CardHeader
-        icon={<MapPin className="w-5 h-5" />}
-        iconBgClass="bg-sky-100 text-sky-800"
-        title="Farm Scale & Location Context"
-        subtitle="Geographic zoning, cropping season, acreage, and real-time atmospheric synchronization"
-        badge={
-          <span className="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
-            5 Parameters
-          </span>
-        }
+        icon={<MapPin className="w-4 h-4" />}
+        title="Location, Scale &amp; Weather Sync"
+        subtitle="District coordinates, cropping season, field area, and live weather fetch"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -85,21 +79,21 @@ export function FarmContextSection({
             <input
               id="farm-location-input"
               type="text"
-              className="flex-1 h-12 bg-white border border-slate-300 rounded-xl px-3.5 text-slate-900 text-sm font-medium focus:border-agri-600 focus:ring-4 focus:ring-agri-600/15 outline-none transition-all"
+              className="flex-1 h-10 bg-white border border-neutral-300 rounded-lg px-3 text-neutral-900 text-sm focus:border-agri-700 focus:ring-2 focus:ring-agri-600/15 outline-none transition-colors"
               placeholder="e.g. Punjab, West Bengal, Maharashtra, Delhi"
               value={formData.location || ''}
               onChange={(e) => onChange('location', e.target.value)}
             />
             <Button
               type="button"
-              variant="primary"
+              variant="outline"
               size="md"
               isLoading={isFetchingWeather}
               leftIcon={<CloudSun className="w-4 h-4" />}
               onClick={handleFetchWeather}
-              className="shrink-0"
+              className="shrink-0 h-10"
             >
-              Live Weather
+              Fetch Weather
             </Button>
           </div>
 
