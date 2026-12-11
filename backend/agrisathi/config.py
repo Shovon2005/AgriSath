@@ -24,12 +24,27 @@ class Config:
     WEATHER_API_BASE_URL = os.getenv("WEATHER_API_BASE_URL", "https://api.open-meteo.com/v1/forecast")
     GEOCODING_API_BASE_URL = os.getenv("GEOCODING_API_BASE_URL", "https://geocoding-api.open-meteo.com/v1/search")
 
-    # Model paths
+    # Model & Experiment paths
     MODEL_DIR = BASE_DIR / "model"
     MODEL_PATH = MODEL_DIR / "crop_model.pkl"
+    SOIL_MODEL_PATH = MODEL_DIR / "soil_model.pkl"
+    IRRIGATION_MODEL_PATH = MODEL_DIR / "irrigation_model.pkl"
+    FERTILIZER_MODEL_PATH = MODEL_DIR / "fertilizer_model.pkl"
+
     FEATURE_INFO_PATH = MODEL_DIR / "feature_info.pkl"
     FEATURE_INFO_JSON_PATH = MODEL_DIR / "feature_info.json"
     MODEL_METRICS_PATH = MODEL_DIR / "metrics.json"
+    SOIL_METRICS_PATH = MODEL_DIR / "soil_metrics.json"
+    IRRIGATION_METRICS_PATH = MODEL_DIR / "irrigation_metrics.json"
+    FERTILIZER_METRICS_PATH = MODEL_DIR / "fertilizer_metrics.json"
+
+    EXPERIMENTS_DIR = MODEL_DIR / "experiments"
+    PLOTS_DIR = EXPERIMENTS_DIR / "plots"
+    XAI_DIR = EXPERIMENTS_DIR / "xai"
+    TABLES_DIR = EXPERIMENTS_DIR / "tables"
+    DATASET_AUDIT_PATH = EXPERIMENTS_DIR / "dataset_audit.json"
+    PREPROCESSING_REPORT_PATH = EXPERIMENTS_DIR / "preprocessing_report.json"
+    EXPERIMENTS_SUMMARY_PATH = EXPERIMENTS_DIR / "experiments_summary.json"
 
     # Web & App Settings
     SECRET_KEY = os.getenv("SECRET_KEY", "agrisathi-secure-dev-key-2026")
@@ -50,6 +65,10 @@ class Config:
         """Ensure necessary runtime directories exist."""
         cls.MODEL_DIR.mkdir(parents=True, exist_ok=True)
         cls.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        cls.EXPERIMENTS_DIR.mkdir(parents=True, exist_ok=True)
+        cls.PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+        cls.XAI_DIR.mkdir(parents=True, exist_ok=True)
+        cls.TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class DevelopmentConfig(Config):

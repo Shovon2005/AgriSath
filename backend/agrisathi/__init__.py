@@ -1,5 +1,6 @@
 """
-AgriSathi - Precision Agriculture Decision Support Engine.
+AgriSathi - Explainable AI-Driven Intelligent Decision Support Framework
+for Integrated Soil Assessment, Smart Irrigation, and Crop-Fertilizer Recommendation.
 """
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
