@@ -17,10 +17,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <div className="flex flex-col gap-1.5 w-full">
         <label
           htmlFor={selectId}
-          className="text-xs font-bold text-slate-800 flex items-center"
+          className="text-xs font-medium text-neutral-700 flex items-center"
         >
           {label}
-          {requiredStar && <span className="text-rose-600 ml-1 font-semibold">*</span>}
+          {requiredStar && <span className="text-rose-600 ml-0.5">*</span>}
         </label>
 
         <div className="relative flex items-center w-full">
@@ -28,10 +28,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             id={selectId}
             className={cn(
-              'w-full h-11 bg-white border rounded-xl text-slate-900 text-sm font-medium px-3.5 pr-10 appearance-none cursor-pointer transition-all duration-150 outline-none',
+              'w-full h-10 bg-white border rounded-lg text-neutral-900 text-sm px-3 pr-9 appearance-none cursor-pointer transition-colors duration-150 outline-none',
               error
-                ? 'border-rose-500 bg-rose-50/40 focus:ring-4 focus:ring-rose-500/15'
-                : 'border-slate-200 hover:border-slate-300 focus:border-agri-600 focus:ring-4 focus:ring-agri-600/15',
+                ? 'border-rose-500 bg-rose-50/30 focus:ring-2 focus:ring-rose-500/15'
+                : 'border-neutral-300 hover:border-neutral-400 focus:border-agri-700 focus:ring-2 focus:ring-agri-600/15',
               className
             )}
             {...props}

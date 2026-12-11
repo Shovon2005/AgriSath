@@ -31,14 +31,14 @@ export const InputWithUnit = React.forwardRef<HTMLInputElement, InputWithUnitPro
       <div className="flex flex-col gap-1.5 w-full">
         <label
           htmlFor={inputId}
-          className="text-xs font-bold text-slate-800 flex items-center justify-between"
+          className="text-xs font-medium text-neutral-700 flex items-center justify-between"
         >
           <span>
             {label}
-            {requiredStar && <span className="text-rose-600 ml-1 font-semibold">*</span>}
+            {requiredStar && <span className="text-rose-600 ml-0.5">*</span>}
           </span>
           {optionalTag && (
-            <span className="text-[11px] font-normal text-slate-400">Optional</span>
+            <span className="text-[11px] font-normal text-neutral-400">Optional</span>
           )}
         </label>
 
@@ -47,17 +47,17 @@ export const InputWithUnit = React.forwardRef<HTMLInputElement, InputWithUnitPro
             ref={ref}
             id={inputId}
             className={cn(
-              'w-full h-11 bg-white border rounded-xl text-slate-900 text-sm font-medium transition-all duration-150 outline-none font-mono',
-              unit ? 'pl-3.5 pr-16' : 'px-3.5',
+              'w-full h-10 bg-white border rounded-lg text-neutral-900 text-sm font-mono tabular-nums transition-colors duration-150 outline-none',
+              unit ? 'pl-3 pr-14' : 'px-3',
               error
-                ? 'border-rose-500 bg-rose-50/40 focus:ring-4 focus:ring-rose-500/15'
-                : 'border-slate-200 hover:border-slate-300 focus:border-agri-600 focus:ring-4 focus:ring-agri-600/15',
+                ? 'border-rose-500 bg-rose-50/30 focus:ring-2 focus:ring-rose-500/15'
+                : 'border-neutral-300 hover:border-neutral-400 focus:border-agri-700 focus:ring-2 focus:ring-agri-600/15',
               className
             )}
             {...props}
           />
           {unit && (
-            <span className="absolute right-2.5 px-2 py-1 bg-slate-100 border border-slate-200 text-slate-600 font-bold text-[11px] rounded-md pointer-events-none select-none">
+            <span className="absolute right-2 px-1.5 py-0.5 bg-neutral-100 border border-neutral-200 text-neutral-600 font-medium text-[11px] rounded pointer-events-none select-none">
               {unit}
             </span>
           )}
