@@ -59,7 +59,8 @@ export function ExplainabilityTabs({ prediction }: ExplainabilityTabsProps) {
         <ShapWaterfallChart
           waterfall={prediction.waterfall}
           cropName={prediction.recommended_crop}
-          narrative={prediction.explanation_narrative}
+          importantFeatures={prediction.important_features}
+          explanationNarrative={prediction.explanation_narrative}
         />
       ) : (
         <LimeExplanationChart lime={prediction.lime_explanation} />

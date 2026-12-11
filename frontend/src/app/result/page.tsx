@@ -19,7 +19,9 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Button } from '@/components/ui/Button';
 import { PredictResponse } from '@/types/api';
 import { api } from '@/lib/api';
-import { ShapWaterfallChart } from '@/components/xai/ShapWaterfallChart';
+import { ExplainabilityTabs } from '@/components/xai/ExplainabilityTabs';
+import { ConflictFlagsBanner } from '@/components/ui/ConflictFlagsBanner';
+import { WorkflowStepper } from '@/components/ui/WorkflowStepper';
 import { WhatIfSimulator } from '@/components/xai/WhatIfSimulator';
 
 export default function ResultPage() {
@@ -151,6 +153,13 @@ export default function ResultPage() {
       </div>
 
       {/* Top-3 Crop Suitability Comparison Matrix */}
+      <WorkflowStepper stages={advisory?.workflow_stages} />
+
+      <ConflictFlagsBanner
+        conflicts={advisory?.conflict_flags}
+        limitations={advisory?.limitations}
+      />
+
       {(comparisonRows.length > 0 || topThreeFallback.length > 0) && (
         <Card className="border-slate-200">
           <CardHeader
@@ -505,13 +514,8 @@ export default function ResultPage() {
         )}
       </div>
 
-      {/* Module 6: Explainable AI SHAP Waterfall Chart */}
-      <ShapWaterfallChart
-        cropName={prediction.recommended_crop}
-        importantFeatures={prediction.important_features}
-        waterfall={prediction.waterfall}
-        explanationNarrative={prediction.explanation_narrative}
-      />
+      {/* Stage 5: Explainable AI (SHAP + LIME + Caveats) */}
+      <ExplainabilityTabs prediction={prediction} />
 
       {/* Module 7: Interactive What-If Simulation */}
       <WhatIfSimulator
