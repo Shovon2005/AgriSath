@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Brain, AlertCircle, Loader2, Layers, ShieldCheck, Cpu } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { ScenarioPresetsBar, ScenarioItem } from '@/components/form/ScenarioPresetsBar';
 import { SoilParametersSection } from '@/components/form/SoilParametersSection';
 import { FarmContextSection } from '@/components/form/FarmContextSection';
@@ -44,7 +45,7 @@ function HomePageContent() {
           setActivePreset(demoKey);
         }
       } catch (err) {
-        console.warn('Could not load dynamic scenarios:', err);
+        console.warn('Could not load scenarios:', err);
       }
     }
     loadScenarios();
@@ -133,10 +134,8 @@ function HomePageContent() {
     setSubmitError(null);
 
     if (!validateForm()) {
-      setSubmitError(
-        'Please complete all highlighted parameters, or click "Auto-Fill Baseline" to load a sample farm.'
-      );
-      window.scrollTo({ top: 320, behavior: 'smooth' });
+      setSubmitError('Please fill in all required fields, or click "Load Rice Baseline".');
+      window.scrollTo({ top: 180, behavior: 'smooth' });
       return;
     }
 
@@ -147,10 +146,10 @@ function HomePageContent() {
         saveLatestPrediction(res, formData);
         router.push('/result');
       } else {
-        setSubmitError(res.message || 'Prediction failed. Please verify input values.');
+        setSubmitError(res.message || 'Prediction failed. Please check your input values.');
       }
     } catch (err: any) {
-      setSubmitError(err.message || 'Network error connecting to decision support engine.');
+      setSubmitError(err.message || 'Unable to connect to the backend service.');
     } finally {
       setIsLoading(false);
     }
@@ -158,59 +157,25 @@ function HomePageContent() {
 
   return (
     <div className="space-y-6">
-      {/* Compact Precision Agronomy Hero */}
-      <section className="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/40 to-amber-50/30 p-6 sm:p-8 shadow-soft">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-900 text-xs font-bold">
-              <Brain className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Decision Studio &bull; 6-Stage Explainable AI Framework</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              Integrated Soil, Crop, Irrigation &amp; Fertilizer{' '}
-              <span className="text-agri-700">Decision Support</span>
-            </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Enter soil chemistry, weather telemetry, and farm management parameters to run all
-              four ML modules with dual <strong>SHAP + LIME</strong> explanations and explicit
-              conflict flagging.
-            </p>
+      <PageHeader
+        badge="Stage 1 & 2 — Field Input Workbench"
+        title="Farm Parameters &amp; Advisory Analysis"
+        description="Enter soil chemistry, weather conditions, and crop management inputs to run soil assessment, crop recommendation, irrigation guidance, and fertilizer analysis."
+        actions={
+          <div className="flex flex-wrap gap-1.5">
+            {STUDIO_SECTIONS.map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className="px-2.5 py-1 rounded-md bg-white border border-neutral-200 text-[11px] font-medium text-neutral-600 hover:border-neutral-400 hover:text-neutral-900 transition-colors"
+              >
+                {sec.label}
+              </a>
+            ))}
           </div>
+        }
+      />
 
-          <div className="grid grid-cols-3 gap-3 shrink-0">
-            <div className="surface-card p-3.5 text-center">
-              <Cpu className="w-4 h-4 text-agri-600 mx-auto mb-1" />
-              <div className="text-lg font-extrabold font-mono text-slate-900">4</div>
-              <div className="text-[11px] font-semibold text-slate-500">ML Modules</div>
-            </div>
-            <div className="surface-card p-3.5 text-center">
-              <Layers className="w-4 h-4 text-agri-600 mx-auto mb-1" />
-              <div className="text-lg font-extrabold font-mono text-slate-900">22</div>
-              <div className="text-[11px] font-semibold text-slate-500">Features</div>
-            </div>
-            <div className="surface-card p-3.5 text-center">
-              <ShieldCheck className="w-4 h-4 text-agri-600 mx-auto mb-1" />
-              <div className="text-lg font-extrabold font-mono text-slate-900">SHAP+LIME</div>
-              <div className="text-[11px] font-semibold text-slate-500">Dual XAI</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Section Anchor Pills */}
-        <div className="flex flex-wrap gap-2 pt-5 mt-5 border-t border-emerald-200/60">
-          {STUDIO_SECTIONS.map((sec) => (
-            <a
-              key={sec.id}
-              href={`#${sec.id}`}
-              className="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-agri-400 hover:text-agri-800 transition"
-            >
-              {sec.label}
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* Scenario Presets */}
       <ScenarioPresetsBar
         scenarios={scenarios}
         activePreset={activePreset}
@@ -220,15 +185,14 @@ function HomePageContent() {
       />
 
       {submitError && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 border-l-4 border-l-rose-600 text-rose-800 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{submitError}</span>
         </div>
       )}
 
-      {/* 12-Col Workspace: Form (8) + Sticky Live Summary (4) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <form onSubmit={handleSubmit} className="lg:col-span-8 flex flex-col gap-6" noValidate>
+        <form onSubmit={handleSubmit} className="lg:col-span-8 flex flex-col gap-5" noValidate>
           <div id="soil">
             <SoilParametersSection
               formData={formData}
@@ -277,9 +241,9 @@ export default function HomePage() {
   return (
     <React.Suspense
       fallback={
-        <div className="py-24 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-8 h-8 animate-spin text-agri-600" />
-          <span className="text-xs font-semibold">Initializing Decision Studio...</span>
+        <div className="py-20 text-center text-neutral-500 flex flex-col items-center justify-center gap-2">
+          <Loader2 className="w-6 h-6 animate-spin text-agri-700" />
+          <span className="text-xs">Loading workbench...</span>
         </div>
       }
     >
