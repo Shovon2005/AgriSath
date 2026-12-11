@@ -1,5 +1,5 @@
 import React from 'react';
-import { CloudSun, SatelliteDish } from 'lucide-react';
+import { CloudSun } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { InputWithUnit } from '@/components/ui/InputWithUnit';
 import { FarmInputs } from '@/types/schemas';
@@ -25,17 +25,11 @@ export function EnvironmentalSection({
   };
 
   return (
-    <Card className="border-teal-100">
+    <Card>
       <CardHeader
-        icon={<CloudSun className="w-5 h-5" />}
-        iconBgClass="bg-teal-100 text-teal-800"
-        title="Environmental Conditions"
-        subtitle="Atmospheric telemetry, micro-climate dynamics, and abiotic stress risk"
-        badge={
-          <span className="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-            7 Parameters
-          </span>
-        }
+        icon={<CloudSun className="w-4 h-4" />}
+        title="Climate &amp; Weather Conditions"
+        subtitle="Temperature, humidity, seasonal rainfall, sunlight, wind, CO₂, and frost risk"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
