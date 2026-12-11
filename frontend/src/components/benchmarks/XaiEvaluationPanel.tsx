@@ -12,10 +12,9 @@ export function XaiEvaluationPanel({ xai }: { xai: Record<string, any> }) {
   return (
     <Card className="space-y-4">
       <CardHeader
-        icon={<Layers className="w-5 h-5" />}
-        iconBgClass="bg-emerald-100 text-emerald-800"
-        title="Stage 5: XAI Perturbation Stability &amp; Local Fidelity"
-        subtitle="Measured across repeated runs and 2% Gaussian numeric perturbations (Paper Section V.D)"
+        icon={<Layers className="w-4 h-4" />}
+        title="Explainability Stability &amp; Local Fidelity"
+        subtitle="Measured across repeated runs and 2% Gaussian numeric perturbations"
       />
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">

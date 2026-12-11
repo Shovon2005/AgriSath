@@ -62,16 +62,16 @@ export function BenchmarkChart({
               fontSize: '12px',
             }}
           />
-          <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+          <Bar dataKey="value" radius={[4, 4, 0, 0]}>
             {chartData.map((entry, idx) => (
               <Cell
                 key={idx}
                 fill={
                   entry.isSelected
-                    ? '#15803d'
+                    ? '#1f5631'
                     : entry.isBaseline
-                    ? '#94a3b8'
-                    : '#10b981'
+                    ? '#a3a3a3'
+                    : '#64a676'
                 }
               />
             ))}
