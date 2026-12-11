@@ -20,23 +20,21 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="surface-card p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-4 max-w-xl mx-auto">
-      <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center">
-        {icon}
-      </div>
-      <div className="space-y-1.5">
-        <h3 className="text-lg font-extrabold text-slate-900">{title}</h3>
-        <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
+    <div className="surface-card p-8 sm:p-10 text-center flex flex-col items-center justify-center gap-3.5 max-w-lg mx-auto">
+      <div className="text-neutral-400">{icon}</div>
+      <div className="space-y-1">
+        <h3 className="text-base font-bold text-neutral-900">{title}</h3>
+        <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">{description}</p>
       </div>
       {actionLabel && actionHref && (
         <Link href={actionHref}>
-          <Button variant="primary" size="md">
+          <Button variant="primary" size="sm">
             {actionLabel}
           </Button>
         </Link>
       )}
       {actionLabel && onAction && !actionHref && (
-        <Button variant="primary" size="md" onClick={onAction}>
+        <Button variant="primary" size="sm" onClick={onAction}>
           {actionLabel}
         </Button>
       )}

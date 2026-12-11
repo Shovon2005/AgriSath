@@ -12,16 +12,14 @@ export function ApiOfflineBanner({
   onRetry,
 }: ApiOfflineBannerProps) {
   return (
-    <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="rounded-lg border border-rose-200 border-l-4 border-l-rose-600 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-          <WifiOff className="w-5 h-5" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-sm font-extrabold text-rose-900">Backend Service Unavailable</h3>
-          <p className="text-xs text-rose-800 leading-relaxed">{message}</p>
-          <p className="text-[11px] font-mono text-rose-700">
-            Start backend: cd backend &amp;&amp; python app.py
+        <WifiOff className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-semibold text-neutral-900">Backend Service Unavailable</h3>
+          <p className="text-xs text-neutral-600">{message}</p>
+          <p className="text-[11px] font-mono text-neutral-500">
+            cd backend &amp;&amp; python app.py
           </p>
         </div>
       </div>
@@ -31,9 +29,9 @@ export function ApiOfflineBanner({
           size="sm"
           onClick={onRetry}
           leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
-          className="border-rose-300 text-rose-800 hover:bg-rose-100 shrink-0"
+          className="shrink-0"
         >
-          Retry Connection
+          Retry
         </Button>
       )}
     </div>
