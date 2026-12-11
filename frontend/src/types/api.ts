@@ -396,3 +396,37 @@ export interface ExperimentsSummaryResponse {
     xai_evaluation: Record<string, any>;
   };
 }
+
+export interface CropProfile {
+  display_name?: string;
+  category?: string;
+  season?: string;
+  water_demand?: string;
+  ideal_soils?: string[];
+  ph_range?: [number, number];
+  temp_range?: [number, number];
+  rainfall_range?: [number, number];
+  optimal_n?: number;
+  optimal_p?: number;
+  optimal_k?: number;
+  growth_duration?: string;
+  yield_potential?: string;
+  kc_mid?: number;
+  notes?: string;
+}
+
+export interface CropsListResponse {
+  count: number;
+  crops: Record<string, CropProfile>;
+}
+
+export interface DatasetAuditResponse {
+  status: 'success' | 'error';
+  audit: {
+    schema_and_missingness?: Record<string, any>;
+    duplicates?: Record<string, any>;
+    outliers?: Record<string, any>;
+    target_distributions?: Record<string, any>;
+  };
+  preprocessing: Record<string, any>;
+}
