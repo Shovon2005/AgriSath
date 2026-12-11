@@ -1,0 +1,77 @@
+[
+  {
+    "model_name": "DummyBaseline",
+    "hyperparameters": {
+      "strategy": "mean"
+    },
+    "cv_mae_mean": 37.9891,
+    "cv_rmse_mean": 43.6835,
+    "cv_r2_mean": -0.0062,
+    "test_mae": 37.7794,
+    "test_rmse": 43.2371,
+    "test_r2": -0.0051,
+    "train_seconds": 0.6162,
+    "is_baseline": true
+  },
+  {
+    "model_name": "Ridge",
+    "hyperparameters": {
+      "alpha": 1.0,
+      "random_state": 42
+    },
+    "cv_mae_mean": 38.1099,
+    "cv_rmse_mean": 43.9104,
+    "cv_r2_mean": -0.0167,
+    "test_mae": 37.9327,
+    "test_rmse": 43.3793,
+    "test_r2": -0.0117,
+    "train_seconds": 0.434,
+    "is_baseline": false
+  },
+  {
+    "model_name": "DecisionTreeRegressor",
+    "hyperparameters": {
+      "max_depth": 8,
+      "random_state": 42
+    },
+    "cv_mae_mean": 41.1476,
+    "cv_rmse_mean": 48.5177,
+    "cv_r2_mean": -0.2413,
+    "test_mae": 39.3378,
+    "test_rmse": 46.019,
+    "test_r2": -0.1386,
+    "train_seconds": 0.0671,
+    "is_baseline": false
+  },
+  {
+    "model_name": "RandomForestRegressor",
+    "hyperparameters": {
+      "n_estimators": 200,
+      "max_depth": 12,
+      "random_state": 42
+    },
+    "cv_mae_mean": 38.5301,
+    "cv_rmse_mean": 44.4835,
+    "cv_r2_mean": -0.0434,
+    "test_mae": 38.5922,
+    "test_rmse": 44.0165,
+    "test_r2": -0.0417,
+    "train_seconds": 1.9096,
+    "is_baseline": false
+  },
+  {
+    "model_name": "HistGradientBoostingRegressor",
+    "hyperparameters": {
+      "max_iter": 200,
+      "random_state": 42
+    },
+    "cv_mae_mean": 41.1324,
+    "cv_rmse_mean": 48.638,
+    "cv_r2_mean": -0.2473,
+    "test_mae": 40.7644,
+    "test_rmse": 47.4181,
+    "test_r2": -0.2089,
+    "train_seconds": 1.5135,
+    "is_baseline": false
+  }
+]
