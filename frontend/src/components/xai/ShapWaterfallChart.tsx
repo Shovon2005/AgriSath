@@ -11,7 +11,7 @@ import {
   Cell,
   ReferenceLine,
 } from 'recharts';
-import { Brain, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { FeatureImportanceItem, ShapWaterfall } from '@/types/api';
 
@@ -55,21 +55,14 @@ export function ShapWaterfallChart({
   const narrativeText = waterfall?.natural_language_explanation || explanationNarrative;
 
   return (
-    <Card className="border-emerald-100">
+    <Card>
       <CardHeader
-        icon={<Brain className="w-5 h-5" />}
-        iconBgClass="bg-emerald-100 text-emerald-800"
-        title="Explainable AI (TreeExplainer SHAP)"
-        subtitle={`Exact localized feature contributions determining recommendation for ${cropName}`}
-        badge={
-          <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-            Local Instance XAI
-          </span>
-        }
+        title="SHAP Feature Attributions"
+        subtitle={`Additive feature contributions (base φ₀ = ${waterfall?.base_value?.toFixed(3) ?? '—'}) for ${cropName}`}
       />
 
       {narrativeText && (
-        <div className="mb-5 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs sm:text-sm text-emerald-950 font-medium leading-relaxed">
+        <div className="mb-4 surface-muted px-3.5 py-2.5 text-xs text-neutral-700 leading-relaxed">
           {narrativeText}
         </div>
       )}
