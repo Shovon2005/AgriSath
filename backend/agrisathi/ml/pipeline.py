@@ -1,20 +1,13 @@
 """
 Machine learning pipeline definition.
+Delegates tabular preprocessing to agrisathi.ml.preprocessing.build_tabular_preprocessor.
 """
 
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
 
-from agrisathi.core.schemas import CATEGORICAL_FEATURES, NUMERIC_FEATURES
-
-
-KNOWN_CATEGORIES = {
-    "soil_type": ["Clay", "Loamy", "Sandy"],
-    "growth_stage": ["Flowering", "Maturity", "Seedling", "Vegetative"],
-    "water_source_type": ["Canal", "Groundwater", "Rainwater", "River"],
-}
+from agrisathi.core.schemas import FEATURE_NAMES
+from agrisathi.ml.preprocessing import KNOWN_CATEGORIES, build_tabular_preprocessor  # noqa: F401
 
 
 def build_pipeline(
@@ -23,39 +16,11 @@ def build_pipeline(
     max_depth: int = None,
 ) -> Pipeline:
     """Build production scikit-learn pipeline."""
-    categories_list = [
-        KNOWN_CATEGORIES[col] for col in CATEGORICAL_FEATURES
-    ]
-
-    preprocessor = ColumnTransformer(
-        transformers=[
-            (
-                "categorical",
-                OneHotEncoder(
-                    categories=categories_list,
-                    handle_unknown="ignore",
-                    sparse_output=False,
-                ),
-                CATEGORICAL_FEATURES,
-            ),
-            (
-                "numeric",
-                "passthrough",
-                NUMERIC_FEATURES,
-            ),
-        ]
-    )
-
+    preprocessor = build_tabular_preprocessor(list(FEATURE_NAMES), scale_numeric=False)
     model = RandomForestClassifier(
         n_estimators=n_estimators,
         random_state=random_state,
         max_depth=max_depth,
         n_jobs=-1,
     )
-
-    return Pipeline(
-        steps=[
-            ("preprocessor", preprocessor),
-            ("model", model),
-        ]
-    )
+    return Pipeline(steps=[("preprocessor", preprocessor), ("model", model)])
