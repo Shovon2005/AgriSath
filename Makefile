@@ -19,7 +19,7 @@ setup-frontend:
 
 run-backend:
 	@echo "Starting AgriSathi Flask REST backend on http://127.0.0.1:5001..."
-	$(PYTHON) backend/app.py
+	$(PYTHON) backend/scripts/run_server.py
 
 run-frontend:
 	@echo "Starting AgriSathi Next.js frontend on http://localhost:3000..."
@@ -35,7 +35,7 @@ dev:
 	@echo "   Terminal 1 (Backend API):  make run-backend"
 	@echo "   Terminal 2 (Next.js UI):   make run-frontend"
 	@echo "=========================================================="
-	$(PYTHON) backend/app.py
+	$(PYTHON) backend/scripts/run_server.py
 
 test:
 	$(PYTEST) -v --tb=short backend/tests/
