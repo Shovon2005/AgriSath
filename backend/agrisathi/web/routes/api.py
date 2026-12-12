@@ -4,10 +4,10 @@ RESTful JSON API Blueprint for AgriSathi.
 
 import io
 import json
-from flask import Blueprint, request, jsonify, send_file
+from flask import Blueprint, request, jsonify, send_file, current_app
 from agrisathi import __version__
 from agrisathi.config import Config
-from agrisathi.core.schemas import safe_float
+from agrisathi.core.schemas import safe_float, FEATURE_NAMES
 from agrisathi.core.exceptions import ValidationError, AgriSathiError
 from agrisathi.ml.predictor import get_predictor
 from agrisathi.ml.whatif import simulate_what_if
@@ -40,11 +40,40 @@ from agrisathi.data.history import (
     save_prediction_record,
     get_recent_predictions,
     get_prediction_by_id,
+    get_history_stats,
+    delete_prediction,
+    clear_history,
 )
 from agrisathi.utils.logger import get_logger
 
 logger = get_logger("agrisathi.api")
 api_bp = Blueprint("api", __name__, url_prefix="/api/v1")
+
+
+@api_bp.route("/meta", methods=["GET"])
+def meta():
+    """Describe the service: version, modules, crop count, and endpoint index."""
+    try:
+        crop_count = len(get_crop_profiles())
+    except Exception:
+        crop_count = 0
+    try:
+        model_loaded = get_predictor().pipeline is not None
+    except Exception:
+        model_loaded = False
+    return jsonify({
+        "status": "success",
+        "service": "AgriSathi Precision Agriculture API",
+        "version": __version__,
+        "model_loaded": model_loaded,
+        "crop_count": crop_count,
+        "feature_count": len(FEATURE_NAMES),
+        "modules": ["soil", "crop", "irrigation", "fertilizer"],
+        "explainability": ["shap", "lime"],
+        "endpoints": sorted(
+            {rule.rule for rule in current_app.url_map.iter_rules() if rule.rule.startswith("/api/v1")}
+        ),
+    }), 200
 
 
 @api_bp.route("/health", methods=["GET"])
