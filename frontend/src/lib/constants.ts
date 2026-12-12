@@ -1,5 +1,3 @@
-import type { FarmInputs } from '@/types/schemas';
-
 export const SITE = {
   name: 'AgriSathi',
   tagline: 'Explainable decision support for soil, crop, water and fertilizer',
@@ -16,39 +14,6 @@ export const NAV_ITEMS = [
 ] as const;
 
 export const SECONDARY_NAV = [{ href: '/report-card', label: 'Report card', hint: 'Printable project verification report' }] as const;
-
-/** Fallback used when scenarios cannot be fetched and for "reset to baseline". */
-export const BASELINE_INPUTS: FarmInputs = {
-  N: 90,
-  P: 42,
-  K: 43,
-  ph: 6.5,
-  soil_moisture: 30,
-  soil_type: 'Clay',
-  organic_carbon: 0.85,
-  organic_matter: 3.2,
-  electrical_conductivity: 0.5,
-  location: 'West Bengal, India',
-  season: 'Kharif',
-  farm_area: 2.5,
-  farm_area_unit: 'hectare',
-  expected_rainfall_24h: 0,
-  temperature: 24,
-  humidity: 82,
-  rainfall: 202,
-  sunlight_exposure: 8.5,
-  wind_speed: 4,
-  co2_concentration: 435,
-  frost_risk: 5,
-  irrigation_frequency: 4,
-  crop_density: 60,
-  pest_pressure: 25,
-  fertilizer_usage: 120,
-  growth_stage: 'Vegetative',
-  water_source_type: 'Canal',
-  urban_area_proximity: 15,
-  water_usage_efficiency: 1.2,
-};
 
 export const SOIL_TYPE_OPTIONS = [
   { value: 'Clay', label: 'Clay' },

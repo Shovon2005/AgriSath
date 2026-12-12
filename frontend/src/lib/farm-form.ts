@@ -1,4 +1,3 @@
-import { BASELINE_INPUTS } from './constants';
 import { FEATURE_METADATA, type FarmInputs } from '@/types/schemas';
 
 export type FarmValues = Partial<FarmInputs>;
@@ -111,6 +110,7 @@ export function toPayload(values: FarmValues): Partial<FarmInputs> {
   return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined && v !== ('' as unknown) && !(typeof v === 'number' && Number.isNaN(v)))) as Partial<FarmInputs>;
 }
 
+/** A new form starts empty; only restored or user-entered values are present. */
 export function initialValues(overrides?: FarmValues | null): FarmValues {
-  return { ...BASELINE_INPUTS, ...(overrides ?? {}) };
+  return { ...(overrides ?? {}) };
 }

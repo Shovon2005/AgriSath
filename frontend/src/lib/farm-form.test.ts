@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { BASELINE_INPUTS } from './constants';
+import { TEST_FARM } from '@/test/farm-fixture';
 import { carbonFromOrganicMatter, completeness, derive, initialValues, organicMatterFromCarbon, sectionStatus, toPayload, validateFarm } from './farm-form';
 
 describe('farm form model', () => {
-  it('accepts the baseline farm', () => {
-    expect(validateFarm(BASELINE_INPUTS)).toEqual({});
-    expect(completeness(BASELINE_INPUTS)).toBe(100);
+  it('accepts a complete farm', () => {
+    expect(validateFarm(TEST_FARM)).toEqual({});
+    expect(completeness(TEST_FARM)).toBe(100);
   });
   it('flags missing required fields', () => {
-    const { N, ...rest } = BASELINE_INPUTS;
+    const { N, ...rest } = TEST_FARM;
     void N;
     expect(validateFarm(rest).N).toBe('Required');
   });
   it('flags out-of-range values with the allowed range', () => {
-    const errors = validateFarm({ ...BASELINE_INPUTS, ph: 15, humidity: -3 });
+    const errors = validateFarm({ ...TEST_FARM, ph: 15, humidity: -3 });
     expect(errors.ph).toMatch(/between 0 and 14/);
     expect(errors.humidity).toMatch(/between 0 and 100/);
   });
@@ -39,12 +39,12 @@ describe('farm form model', () => {
     expect(toPayload({ N: 1, P: undefined, K: NaN })).toEqual({ N: 1 });
   });
   it('reports section status', () => {
-    expect(sectionStatus(BASELINE_INPUTS, {}, 'soil')).toBe('complete');
+    expect(sectionStatus(TEST_FARM, {}, 'soil')).toBe('complete');
     expect(sectionStatus({ N: 1 }, {}, 'soil')).toBe('partial');
-    expect(sectionStatus(BASELINE_INPUTS, { ph: 'bad' }, 'soil')).toBe('error');
+    expect(sectionStatus(TEST_FARM, { ph: 'bad' }, 'soil')).toBe('error');
   });
-  it('merges overrides over the baseline', () => {
-    expect(initialValues({ N: 5 }).N).toBe(5);
-    expect(initialValues().P).toBe(BASELINE_INPUTS.P);
+  it('starts empty and only carries restored values', () => {
+    expect(initialValues()).toEqual({});
+    expect(initialValues({ N: 5 })).toEqual({ N: 5 });
   });
 });

@@ -2,18 +2,21 @@
 
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { Badge, Card, CardBody, Container, EmptyState, Reveal, SectionHeading, SkeletonCard } from '@/components/ui';
+import { Badge, Card, CardBody, Container, Reveal, SectionHeading, SkeletonCard } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { api } from '@/lib/api';
 
 export function ScenariosSection() {
-  const { data, loading, error } = useAsync((s) => api.scenarios(s), [], 'scenarios');
+  const { data, loading } = useAsync((s) => api.scenarios(s), [], 'scenarios');
   const list = Object.values(data ?? {}).slice(0, 6);
+
+  // Scenarios are user-saved; show nothing until some exist.
+  if (!loading && list.length === 0) return null;
 
   return (
     <section className="border-y border-line bg-sunken/40 py-24">
       <Container size="xl" className="space-y-12">
-        <SectionHeading eyebrow="Start from a real farm" title="Pick a scenario, then change anything" description="Each preset loads a full set of 22 inputs into the Studio. Nothing is submitted until you press run." />
+        <SectionHeading eyebrow="Saved scenarios" title="Reuse a saved farm" description="A scenario fills the Studio form. Nothing is submitted until you run the assessment." />
         {loading && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -21,7 +24,6 @@ export function ScenariosSection() {
             ))}
           </div>
         )}
-        {error && <EmptyState title="Scenarios unavailable" description="Start the backend to load the preset farms." />}
         {list.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((s, i) => (

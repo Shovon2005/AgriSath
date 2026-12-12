@@ -21,9 +21,9 @@ export function ScenarioPicker({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Start from a preset</h2>
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Saved scenarios</h2>
         <Button size="sm" variant="ghost" leadingIcon={<RotateCcw size={13} />} onClick={onReset}>
-          Reset to baseline
+          Clear form
         </Button>
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">

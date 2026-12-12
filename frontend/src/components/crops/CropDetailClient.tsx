@@ -5,9 +5,9 @@ import { Droplets, Snowflake, Sprout } from 'lucide-react';
 import { Badge, Breadcrumbs, Button, Card, CardBody, CardHeader, CardTitle, Container, EmptyState, RangeBar, Skeleton, Stat } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { api, ApiError } from '@/lib/api';
-import { BASELINE_INPUTS } from '@/lib/constants';
 import { store } from '@/lib/storage';
 import { titleCase } from '@/lib/utils';
+import type { FarmInputs } from '@/types/schemas';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const SEASON_MONTHS: Record<string, number[]> = { Kharif: [5, 6, 7, 8, 9], Rabi: [10, 11, 0, 1, 2], Zaid: [2, 3, 4, 5], 'Whole Year': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
@@ -35,7 +35,7 @@ export function CropDetailClient({ name }: { name: string }) {
 
   const active = new Set(SEASON_MONTHS[crop.season] ?? []);
   const tryIt = () => {
-    store.queueRestore({ ...BASELINE_INPUTS, temperature: Math.round((crop.min_temp + crop.max_temp) / 2), ph: Number(((crop.min_ph + crop.max_ph) / 2).toFixed(1)), N: crop.opt_n, P: crop.opt_p, K: crop.opt_k, season: (crop.season as typeof BASELINE_INPUTS.season) });
+    store.queueRestore({ temperature: Math.round((crop.min_temp + crop.max_temp) / 2), ph: Number(((crop.min_ph + crop.max_ph) / 2).toFixed(1)), N: crop.opt_n, P: crop.opt_p, K: crop.opt_k, season: crop.season as FarmInputs['season'] });
     router.push('/studio');
   };
 

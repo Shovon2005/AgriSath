@@ -98,7 +98,7 @@ export function StudioClient() {
           }}
           noValidate
         >
-          <ScenarioPicker scenarios={list} loading={scenarios.loading} active={active} onPick={applyScenario} onReset={() => (form.reset(), setActive(undefined))} />
+          {(scenarios.loading || list.length > 0) && <ScenarioPicker scenarios={list} loading={scenarios.loading} active={active} onPick={applyScenario} onReset={() => (form.reset(), setActive(undefined))} />}
           {Object.keys(serverErrors).length > 0 && (
             <Callout kind="critical" title="The server rejected some values">
               <ul className="list-disc pl-4">
