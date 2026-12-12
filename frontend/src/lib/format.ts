@@ -20,11 +20,6 @@ export function toPercent(value: number | null | undefined): number {
   return value <= 1 ? value * 100 : value;
 }
 
-export function formatWithUnit(value: number | null | undefined, unit: string, digits = 1): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '—';
-  return `${formatNumber(value, digits)} ${unit}`;
-}
-
 export function formatLitres(litres: number | null | undefined): string {
   if (litres === null || litres === undefined || Number.isNaN(litres)) return '—';
   return litres >= 100000 ? `${formatNumber(litres / 1000, 0)} kL` : `${formatNumber(litres, 0)} L`;
@@ -59,8 +54,4 @@ export function formatRelative(iso: string | undefined, now: number = Date.now()
     if (Math.abs(sec) >= secs) return rtf.format(Math.round(sec / secs), unit);
   }
   return rtf.format(sec, 'second');
-}
-
-export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
-  return `${formatNumber(count, 0)} ${count === 1 ? singular : plural}`;
 }

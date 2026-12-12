@@ -27,4 +27,3 @@ export * from './Spinner';
 export * from './Stat';
 export * from './Tabs';
 export * from './Toast';
-export * from './Tooltip';

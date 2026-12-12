@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLitres, formatNumber, formatPercent, formatRelative, pluralize, toPercent } from './format';
+import { formatLitres, formatNumber, formatPercent, formatRelative, toPercent } from './format';
 
 describe('format', () => {
   it('formats numbers with Indian grouping and drops trailing zeros', () => {
@@ -20,10 +20,6 @@ describe('format', () => {
   it('switches litres to kilolitres for big volumes', () => {
     expect(formatLitres(80000)).toBe('80,000 L');
     expect(formatLitres(250000)).toBe('250 kL');
-  });
-  it('pluralises', () => {
-    expect(pluralize(1, 'crop')).toBe('1 crop');
-    expect(pluralize(22, 'crop')).toBe('22 crops');
   });
   it('describes relative time', () => {
     const now = new Date('2026-01-10T12:00:00Z').getTime();

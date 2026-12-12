@@ -30,7 +30,3 @@ export function CardDescription({ className, ...rest }: React.HTMLAttributes<HTM
 export function CardBody({ className, ...rest }: DivProps) {
   return <div className={cn('px-5 py-5', className)} {...rest} />;
 }
-
-export function CardFooter({ className, ...rest }: DivProps) {
-  return <div className={cn('flex items-center gap-3 border-t border-line px-5 py-3 text-sm text-muted', className)} {...rest} />;
-}
