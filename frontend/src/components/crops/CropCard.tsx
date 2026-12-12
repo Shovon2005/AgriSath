@@ -10,7 +10,7 @@ export function CropCard({ id, crop }: { id: string; crop: CropProfile }) {
         <CardBody className="flex h-full flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-xl capitalize group-hover:text-leaf">{id.replace(/([a-z])(\d)/g, '$1 $2')}</h3>
+              <h2 className="text-xl capitalize group-hover:text-leaf">{id.replace(/([a-z])(\d)/g, '$1 $2')}</h2>
               <p className="text-xs italic text-muted">{crop.display_name.replace(/^[^(]*\(|\)$/g, '') || crop.display_name}</p>
             </div>
             <Badge>{crop.category}</Badge>

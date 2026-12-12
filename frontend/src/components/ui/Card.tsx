@@ -19,7 +19,7 @@ export function CardHeader({ className, ...rest }: DivProps) {
   return <div className={cn('flex items-start justify-between gap-4 px-5 pt-5', className)} {...rest} />;
 }
 
-export function CardTitle({ className, as: Tag = 'h3', ...rest }: React.HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' | 'h4' }) {
+export function CardTitle({ className, as: Tag = 'h2', ...rest }: React.HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' | 'h4' }) {
   return <Tag className={cn('font-display text-lg leading-snug', className)} {...rest} />;
 }
 
