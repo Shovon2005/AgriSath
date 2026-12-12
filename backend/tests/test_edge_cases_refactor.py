@@ -47,7 +47,7 @@ def test_crop_comparison_polymorphism_and_nulls():
     # 2. Dict input with None and string percentage
     crops = [
         {"crop": "rice", "percentage": "88.5%"},
-        {"crop": "wheat", "probability": 0.65},
+        {"crop": "cotton", "probability": 0.65},
         {"crop": "jute", "percentage": None, "probability": None},
         None,  # Null item must be safely skipped
     ]
@@ -141,3 +141,10 @@ def test_run_full_pipeline_custom_predictor(valid_farm_payload):
     sanitized, pred, adv = run_full_pipeline(valid_farm_payload, predictor=MockPredictor())
     assert pred["recommended_crop"] == "maize"
     assert adv["crop_name"] == "maize"
+
+
+def test_crop_comparison_unknown_crop_raises():
+    from agrisathi.core.exceptions import AdvisoryCalculationError
+
+    with pytest.raises(AdvisoryCalculationError):
+        build_crop_comparison_matrix(["not-a-crop"], {"soil_type": "Loamy"})

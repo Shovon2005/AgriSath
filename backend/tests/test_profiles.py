@@ -2,6 +2,9 @@
 Unit tests for crop agronomic profiles.
 """
 
+import pytest
+
+from agrisathi.core.exceptions import AdvisoryCalculationError
 from agrisathi.advisory.profiles import (
     get_crop_profiles,
     get_crop_profile,
@@ -39,10 +42,9 @@ def test_get_single_crop_profile():
     assert rice["water_demand"] == "High"
 
 
-def test_get_fallback_profile():
-    unknown = get_crop_profile("unknown_exotic_crop")
-    assert unknown["opt_n"] == 80
-    assert unknown["display_name"] == "Unknown_Exotic_Crop"
+def test_unknown_profile_raises():
+    with pytest.raises(AdvisoryCalculationError):
+        get_crop_profile("unknown_exotic_crop")
 
 
 def test_soil_properties_definitions():

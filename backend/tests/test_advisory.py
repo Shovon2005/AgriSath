@@ -1,6 +1,8 @@
 """
-Comprehensive unit tests for Agronomic Advisory Engines and edge cases.
+Unit tests for the agronomic advisory engines and their edge cases.
 """
+
+import pytest
 
 from agrisathi.core.validator import validate_farm_input
 from agrisathi.advisory.soil import assess_soil_health
@@ -355,19 +357,11 @@ def test_irrigation_critical_drought_moisture_and_seedling_guidance():
     assert any("Seedling stage has shallow rooting depth" in act for act in res_seedling["recommended_actions"])
 
 
-def test_crop_profile_safe_none_and_cache_reset():
+def test_crop_profile_unknown_or_blank_raises():
     from agrisathi.advisory.profiles import get_crop_profile, reset_profiles_cache
+    from agrisathi.core.exceptions import AdvisoryCalculationError
     reset_profiles_cache()
-    # None and empty crop names should safely return fallback
-    p_none = get_crop_profile(None)
-    assert p_none["display_name"] == "Rice (Oryza sativa)"
-
-    p_empty = get_crop_profile("")
-    assert p_empty["display_name"] == "Rice (Oryza sativa)"
-
-    p_unknown = get_crop_profile("quinoa")
-    assert p_unknown["display_name"] == "Quinoa"
-
-
-
+    for name in (None, "", "quinoa"):
+        with pytest.raises(AdvisoryCalculationError):
+            get_crop_profile(name)
 
