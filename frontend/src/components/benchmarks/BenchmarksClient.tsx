@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Container, EmptyState, PageHeader, SkeletonCard, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { Container, EmptyState, PageHeader, SegmentedControl, SkeletonCard, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { api } from '@/lib/api';
 import { MODULE_META, type ModuleKey } from '@/lib/experiments';
@@ -37,13 +37,7 @@ export function BenchmarksClient() {
             <TabsTrigger value="xai">Explainability</TabsTrigger>
           </TabsList>
           <TabsContent value="models" className="space-y-8">
-            <div role="tablist" aria-label="Module" className="inline-flex flex-wrap gap-1 rounded-control border border-line bg-card p-1">
-              {keys.map((k) => (
-                <button key={k} role="tab" aria-selected={module === k} onClick={() => setModule(k)} className={`rounded-[5px] px-3.5 py-1.5 text-sm font-medium ${module === k ? 'bg-leaf text-on-accent' : 'text-muted hover:text-ink'}`}>
-                  {MODULE_META[k].title}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl hideLabel label="Module" value={module} onChange={setModule} options={keys.map((k) => ({ value: k, label: MODULE_META[k].title }))} />
             <ModuleReport module={module} exp={exp.data.experiments} />
           </TabsContent>
           <TabsContent value="audit">{audit.data ? <AuditPanel data={audit.data} /> : <SkeletonCard lines={5} />}</TabsContent>
