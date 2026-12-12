@@ -415,6 +415,12 @@ def list_history():
     }), 200
 
 
+@api_bp.route("/history/stats", methods=["GET"])
+def history_stats():
+    """Aggregate statistics across stored predictions."""
+    return jsonify({"status": "success", "stats": get_history_stats()}), 200
+
+
 @api_bp.route("/history/<int:record_id>", methods=["GET"])
 def get_history_item(record_id: int):
     """Retrieve detailed historical assessment by ID."""
