@@ -45,7 +45,6 @@ htmlcov/
 
 # Generated artifacts
 *.pdf
-demo_advisory_report.pdf
 *.db
 *.sqlite3
 
@@ -53,14 +52,8 @@ demo_advisory_report.pdf
 frontend/node_modules/
 frontend/.next/
 frontend/out/
-
-
-# Frontend build output
-frontend/.next/
-frontend/out/
 *.tsbuildinfo
 next-env.d.ts
-.DS_Store
 
 # Runtime user data
 backend/data/farm_scenarios.json

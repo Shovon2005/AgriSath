@@ -31,8 +31,6 @@ def test_pipeline_build_and_fit():
 
 def test_artifacts_exist():
     assert Config.MODEL_PATH.exists()
-    assert Config.FEATURE_INFO_PATH.exists()
-    assert Config.FEATURE_INFO_JSON_PATH.exists()
     assert Config.MODEL_METRICS_PATH.exists()
 
 

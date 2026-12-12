@@ -1,11 +1,6 @@
 """Tests for Stage 1 & Stage 2 dataset audit and leakage-free preprocessing."""
 
-import pandas as pd
 from agrisathi.data.audit import (
-    inspect_schema_and_missingness,
-    detect_duplicates,
-    investigate_outliers,
-    summarize_target_distributions,
     run_full_dataset_audit,
 )
 from agrisathi.ml.dataset import load_module_dataset

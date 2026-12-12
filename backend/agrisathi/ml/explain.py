@@ -464,7 +464,7 @@ def generate_waterfall_svg(waterfall_data: Dict[str, Any]) -> str:
     svg_lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {total_height}" width="100%" height="{total_height}" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; background: #ffffff; border-radius: 8px;">',
         '<!-- Header -->',
-        f'<text x="20" y="30" font-size="15" font-weight="700" fill="#1b5e20">SHAP Waterfall Plot — Local Feature Contributions</text>',
+        '<text x="20" y="30" font-size="15" font-weight="700" fill="#1b5e20">SHAP Waterfall Plot — Local Feature Contributions</text>',
         f'<text x="20" y="48" font-size="11" fill="#666666">Base prior E[f(x)] = {waterfall_data.get("base_value", 0.0):.3f} → Prediction f(x) = {waterfall_data.get("final_value", 1.0):.3f} ({crop_title})</text>',
     ]
 

@@ -30,8 +30,6 @@ class Config:
     IRRIGATION_MODEL_PATH = MODEL_DIR / "irrigation_model.pkl"
     FERTILIZER_MODEL_PATH = MODEL_DIR / "fertilizer_model.pkl"
 
-    FEATURE_INFO_PATH = MODEL_DIR / "feature_info.pkl"
-    FEATURE_INFO_JSON_PATH = MODEL_DIR / "feature_info.json"
     MODEL_METRICS_PATH = MODEL_DIR / "metrics.json"
     SOIL_METRICS_PATH = MODEL_DIR / "soil_metrics.json"
     IRRIGATION_METRICS_PATH = MODEL_DIR / "irrigation_metrics.json"

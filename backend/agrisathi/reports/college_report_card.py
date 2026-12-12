@@ -9,7 +9,6 @@ import json
 import html
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Dict, Any, Optional, List
 
 from reportlab.lib.pagesizes import A4

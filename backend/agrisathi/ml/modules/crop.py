@@ -4,8 +4,6 @@ Benchmarks 7 candidate classifiers (Dummy, LogisticRegression, KNN, DecisionTree
 ExtraTrees, RandomForest, HistGradientBoosting) with Stratified K-Fold CV.
 """
 
-import json
-import joblib
 from typing import Dict, Any, List, Tuple
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import (
@@ -19,7 +17,6 @@ from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 
 from agrisathi.config import Config
-from agrisathi.core.schemas import FEATURE_NAMES
 from agrisathi.ml.dataset import load_module_dataset
 from agrisathi.ml.modules.base import benchmark_classification_models, save_module_artifacts
 from agrisathi.utils.logger import get_logger
@@ -106,9 +103,6 @@ def train_and_benchmark_crop(
             metrics_path=Config.MODEL_METRICS_PATH,
             benchmark_path=Config.EXPERIMENTS_DIR / "crop_benchmark.json",
         )
-        joblib.dump(FEATURE_NAMES, Config.FEATURE_INFO_PATH)
-        with open(Config.FEATURE_INFO_JSON_PATH, "w", encoding="utf-8") as f:
-            json.dump(FEATURE_NAMES, f, indent=2)
 
         from agrisathi.ml.predictor import CropPredictor
         CropPredictor.reset_instance()
