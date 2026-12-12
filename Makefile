@@ -13,7 +13,7 @@ venv:
 	uv venv .venv --python 3.10
 
 install: ## Install backend dependencies (editable)
-	uv pip install -r backend/requirements.txt -e backend
+	uv pip install -r backend/requirements.txt -e "backend[dev]"
 
 setup-frontend: ## Install frontend dependencies
 	cd frontend && npm install
@@ -45,8 +45,8 @@ experiments: ## Benchmarks, XAI stability, tables
 report-card: ## Generate the college report-card PDF
 	$(PYTHON) backend/scripts/generate_college_report_card.py
 
-lint: ## Python syntax check + ESLint
-	$(PYTHON) -m compileall -q backend/agrisathi backend/scripts
+lint: ## Ruff (Python) + ESLint
+	$(PYTHON) -m ruff check backend/agrisathi backend/scripts backend/tests
 	cd frontend && npm run lint
 
 typecheck: ## TypeScript type check

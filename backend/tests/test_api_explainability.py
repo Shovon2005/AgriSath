@@ -1,4 +1,4 @@
-"""API contract tests for paper-aligned endpoints (LIME, conflicts, 6-stage workflow, experiments)."""
+"""API tests for LIME output, module conflicts, the workflow trace and experiments."""
 
 
 def test_predict_returns_lime_conflicts_and_workflow(client):

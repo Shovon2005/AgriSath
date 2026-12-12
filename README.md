@@ -48,7 +48,7 @@ Evapotranspiration uses a compact temperature/humidity/wind approximation, not f
 ```
 backend/
   agrisathi/        core · contracts · ml · advisory · xai · experiments · reports · data · web
-  data/             crop profiles, agronomic rules, scenarios
+  data/             training dataset, crop profiles, agronomic rules (scenarios and history.db are created at runtime)
   model/            trained pipelines, metrics, experiment artefacts
   scripts/          train · evaluate · audit_data · run_server · report generators
   tests/            pytest suite and test fixtures (sample farms live here)

@@ -21,7 +21,7 @@ to exact files, functions, datasets, and generated artifacts in **AgriSathi**.
 
 ## 2. Dataset Audit & Experimental Results (Paper Section V.A – V.E)
 
-- **Dataset**: `backend/Crop_recommendationV2.csv` (2,200 records, 22 input features + `label`, 0 missing values, 0 exact duplicates).
+- **Dataset**: `backend/data/Crop_recommendationV2.csv` (2,200 records, 22 input features + `label`, 0 missing values, 0 exact duplicates).
 - **Train/Test Split**: Stratified 80/20 (`1760 / 440`, `random_state=42`) performed **before** any preprocessing fit (`leakage_free_split`).
 - **Generated Reports**:
   - `backend/model/experiments/dataset_audit.json`
