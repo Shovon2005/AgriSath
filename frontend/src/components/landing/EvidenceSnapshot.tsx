@@ -13,7 +13,7 @@ export function EvidenceSnapshot() {
   return (
     <section className="py-24">
       <Container size="xl" className="grid gap-14 lg:grid-cols-[1fr_1.1fr]">
-        <SectionHeading eyebrow="Evidence" title="Seven models, five-fold cross-validation, one naive baseline" description="The crop recommender is chosen by cross-validated accuracy against a most-frequent-class baseline — not by a lucky split." />
+        <SectionHeading eyebrow="Evidence" title={rows.length ? `${rows.length} models compared by cross-validation, including a naive baseline` : 'Models compared by cross-validation'} description="The crop model is selected by cross-validated accuracy and judged against a most-frequent-class baseline." />
         <Reveal>
           <div className="space-y-3 rounded-hero border border-line bg-card p-6 shadow-card">
             <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Crop module · CV accuracy</p>

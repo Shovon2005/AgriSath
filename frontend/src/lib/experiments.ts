@@ -5,7 +5,7 @@ type Experiments = ExperimentsSummaryResponse['experiments'];
 
 export const MODULE_META: Record<ModuleKey, { title: string; task: string; kind: 'classification' | 'regression' }> = {
   soil: { title: 'Soil assessment', task: 'Fertility class (Low / Moderate / Optimal)', kind: 'classification' },
-  crop: { title: 'Crop recommendation', task: '22-class crop label', kind: 'classification' },
+  crop: { title: 'Crop recommendation', task: 'Crop label (multi-class)', kind: 'classification' },
   irrigation: { title: 'Smart irrigation', task: 'Irrigation need (Low / Moderate / High)', kind: 'classification' },
   fertilizer: { title: 'Fertilizer planning', task: 'Fertilizer usage regression (kg/ha)', kind: 'regression' },
 };

@@ -86,7 +86,7 @@ export function StudioClient() {
       <PageHeader
         eyebrow="Studio"
         title="Describe the farm"
-        description="Twenty-two inputs, four advisors. Your draft is saved in this browser as you type."
+        description="Your draft is saved in this browser as you type."
         className="mb-10"
       />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">

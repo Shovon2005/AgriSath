@@ -7,7 +7,7 @@ export const SITE = {
 
 export const NAV_ITEMS = [
   { href: '/studio', label: 'Studio', hint: 'Enter farm data and run an assessment' },
-  { href: '/crops', label: 'Crops', hint: 'Browse 22 agronomic profiles' },
+  { href: '/crops', label: 'Crops', hint: 'Browse agronomic profiles' },
   { href: '/benchmarks', label: 'Benchmarks', hint: 'Model comparison and dataset audit' },
   { href: '/methodology', label: 'Method', hint: 'Architecture, maths and limitations' },
   { href: '/history', label: 'History', hint: 'Past assessments' },

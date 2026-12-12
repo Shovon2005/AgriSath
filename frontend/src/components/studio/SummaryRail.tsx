@@ -3,7 +3,7 @@
 import { Check, AlertCircle, Circle, Play } from 'lucide-react';
 import { Badge, Button, Card, CardBody, RadialGauge } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { SECTION_LABELS, sectionStatus, type SectionId } from '@/lib/farm-form';
+import { FIELD_COUNT, SECTION_LABELS, sectionStatus, type SectionId } from '@/lib/farm-form';
 import type { FarmForm } from '@/hooks/useFarmForm';
 
 const ORDER: SectionId[] = ['soil', 'context', 'climate', 'management'];
@@ -27,7 +27,7 @@ export function SummaryRail({ form, submitting, onSubmit, onReset }: { form: Far
             <RadialGauge value={progress} size={92} tone={errorCount ? 'clay' : 'leaf'} caption="ready" label="Form completeness" />
             <div>
               <p className="font-display text-lg leading-tight">{errorCount ? `${errorCount} to fix` : 'Ready to run'}</p>
-              <p className="mt-1 text-xs text-muted">22 inputs · 4 advisory modules</p>
+              <p className="mt-1 text-xs text-muted">{progress}% of {FIELD_COUNT} fields filled</p>
             </div>
           </div>
 

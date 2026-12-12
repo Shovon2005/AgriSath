@@ -10,7 +10,7 @@ import { formatNumber, formatPercent } from '@/lib/format';
 const icons: Record<ModuleKey, React.ElementType> = { soil: FlaskConical, crop: Sprout, irrigation: Droplets, fertilizer: Leaf };
 const blurbs: Record<ModuleKey, string> = {
   soil: 'Reads NPK, pH, EC, organic carbon and moisture into a fertility class with corrective actions.',
-  crop: 'Ranks 22 crops by suitability and compares the top three on season, water and soil fit.',
+  crop: 'Ranks crops by suitability and compares the top three on season, water and soil fit.',
   irrigation: 'Combines crop coefficient, evapotranspiration and forecast rain into timing and volume.',
   fertilizer: 'Turns nutrient deficits into kg/ha of urea, DAP and MOP, with organic alternatives and a split schedule.',
 };
@@ -22,7 +22,7 @@ export function ModulesSection() {
   return (
     <section className="border-y border-line bg-sunken/40 py-24">
       <Container size="xl" className="space-y-14">
-        <SectionHeading eyebrow="Four modules" title="One input form, four coordinated advisors" description="Scores below are read live from the benchmark artefacts — including the modules that do not perform well." />
+        <SectionHeading eyebrow="Modules" title="Four advisors share one input form" description="Scores are read from the benchmark artefacts, including the modules that perform poorly." />
         <div className="grid gap-5 md:grid-cols-2">
           {keys.map((k, i) => {
             const Icon = icons[k];

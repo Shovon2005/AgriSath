@@ -12,6 +12,8 @@ export const SECTION_FIELDS: Record<SectionId, (keyof FarmInputs)[]> = {
   management: ['growth_stage', 'water_source_type', 'irrigation_frequency', 'crop_density', 'pest_pressure', 'fertilizer_usage', 'urban_area_proximity', 'water_usage_efficiency'],
 };
 
+export const FIELD_COUNT = Object.values(SECTION_FIELDS).flat().length;
+
 export const SECTION_LABELS: Record<SectionId, string> = {
   soil: 'Soil chemistry',
   context: 'Location & season',
