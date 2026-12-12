@@ -7,7 +7,6 @@ import { Command, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { NAV_ITEMS, SECONDARY_NAV } from '@/lib/constants';
 import { Button, Kbd } from '@/components/ui';
-import { ApiStatusPill } from './ApiStatusPill';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -39,7 +38,6 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <ApiStatusPill />
           <button
             type="button"
             onClick={onOpenPalette}
