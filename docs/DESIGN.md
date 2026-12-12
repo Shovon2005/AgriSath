@@ -28,8 +28,8 @@ restrained and always carries meaning.
 | `muted` | #5B6453 | #A2A892 | Secondary text |
 | `line` | #DAD2BE | #2C3325 | Hairlines |
 | `leaf` | #2E6B3B | #86C48F | Primary action, healthy |
-| `saffron` | #B97E08 | #E3A93A | Highlight, caution |
-| `clay` | #B04E2B | #E58863 | Danger, deficit |
+| `saffron` | #926200 | #E3A93A | Highlight, caution |
+| `clay` | #A0401E | #E58863 | Danger, deficit |
 | `sky` | #2B6684 | #7DB4D0 | Information, water |
 
 ## Spacing, radius, elevation
