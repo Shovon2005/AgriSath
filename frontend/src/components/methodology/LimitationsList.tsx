@@ -1,9 +1,9 @@
 import { Card, CardBody } from '@/components/ui';
 
 const ITEMS = [
-  { t: 'Static, near-synthetic training data', b: 'The crop dataset has exactly 100 samples per class and clean class boundaries. Cross-validated accuracy above 99% demonstrates separability, not field accuracy. Validate on regional trial data before relying on it.' },
-  { t: 'Irrigation ML is near chance', b: 'The irrigation-need label is derived from static columns with no time-series signal, and the best model scores about 36% on three balanced classes. The plan is therefore driven by the rule engine (ET₀, Kc, forecast rain), which is flagged whenever the two disagree.' },
-  { t: 'Fertilizer regressor explains no variance', b: 'Held-out R² is about zero. Doses are computed from nutrient deficits against crop targets and product nutrient fractions, not predicted by the model.' },
+  { t: 'Static, near-synthetic training data', b: 'The crop dataset has equal samples per class and clean class boundaries. Near-perfect cross-validated accuracy demonstrates separability, not field accuracy. Validate on regional trial data before relying on it.' },
+  { t: 'Irrigation ML is near chance', b: 'The irrigation-need label is derived from static columns with no time-series signal, and the best model scores close to the naive baseline (see Benchmarks). The plan is therefore driven by the rule engine (ET₀, Kc, forecast rain), which is flagged whenever the two disagree.' },
+  { t: 'Fertilizer regressor explains no variance', b: 'Held-out R² is close to zero (see Benchmarks). Doses are computed from nutrient deficits against crop targets and product nutrient fractions, not predicted by the model.' },
   { t: 'Simplified evapotranspiration', b: 'ET₀ uses a compact approximation, not FAO-56 Penman–Monteith. Treat daily litres as planning estimates; verify against local agrometeorological data.' },
   { t: 'Explanations are model-faithful, not causal', b: 'SHAP and LIME describe what the model used, not what causes yield. LIME fidelity and stability are reported so weak explanations are visible.' },
   { t: 'No economic, market or varietal context', b: 'Recommendations ignore prices, seed varieties, labour, pests beyond a pressure index, and local regulations.' },

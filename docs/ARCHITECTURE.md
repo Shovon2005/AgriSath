@@ -11,7 +11,7 @@ Browser ──► Next.js 14 (App Router, :3000) ──/api/* rewrite──► F
         (4 sklearn pipelines)   (rule engines + profiles)   (SHAP + LIME + stability)
                     └─────────────┬───────────────────────────────┘
                                   ▼
-                    agrisathi.data (SQLite history, JSON profiles/scenarios)
+                    agrisathi.data (SQLite history, JSON profiles, rules and user scenarios)
 ```
 
 ## Backend (`backend/agrisathi`)

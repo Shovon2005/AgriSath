@@ -17,7 +17,7 @@ Send `X-Request-ID` to propagate your own correlation id; it is echoed back.
 | POST | `/report` | Farm inputs → advisory PDF (`application/pdf`) |
 | GET | `/weather?location=` or `?lat=&lon=` | Live Open-Meteo conditions; `503` when the service or location cannot be resolved |
 | GET | `/crops`, `/crops/<name>` | Agronomic profiles |
-| GET/POST/DELETE | `/scenarios`, `/scenarios/<key>` | Preset farms |
+| GET/POST/DELETE | `/scenarios`, `/scenarios/<key>` | User-saved farm scenarios (empty until created) |
 | GET | `/history?crop=&limit=` | Recent assessments |
 | GET | `/history/stats` | Aggregates: totals, averages, top crops, breakdowns |
 | GET/DELETE | `/history/<id>` | One record |

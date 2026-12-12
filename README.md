@@ -9,7 +9,7 @@ Enter soil chemistry and local climate once. AgriSathi ranks crops, plans water 
 | **Backend** | Python 3.10, Flask, scikit-learn, SHAP, LIME, ReportLab, SQLite |
 | **Frontend** | Next.js 14 (App Router), TypeScript, Tailwind, no chart library |
 | **Design** | "Field Notebook" — see [docs/DESIGN.md](docs/DESIGN.md) |
-| **Tests** | 182 backend (pytest) · 40 frontend (Vitest + Testing Library) |
+| **Tests** | pytest (backend) · Vitest + Testing Library (frontend) |
 
 ## Quick start
 
@@ -22,17 +22,17 @@ Open <http://localhost:3000>. Run `make help` for every target.
 
 ## What is in the box
 
-- **Studio** — 22 inputs in four guided sections, preset farms, live weather sync, validation, draft autosave.
+- **Studio** — farm inputs in four guided sections, saved scenarios, live weather sync, validation, draft autosave.
 - **Result** — verdict with model confidence, soil score, irrigation plan, fertilizer doses, hazards, SHAP waterfall, LIME surrogate, SHAP↔LIME agreement, what-if simulator, PDF export.
-- **Crops** — 22 agronomic profiles with search, filters and a detail page.
+- **Crops** — agronomic profiles with search, filters and a detail page.
 - **Benchmarks** — seven-model CV leaderboards, confusion matrices, dataset audit, explanation stability.
 - **Methodology** — architecture, formulae, limitations, reproduction commands.
 - **History** — saved assessments with stats, filters, re-run, export and delete.
 - Light/dark theme, command palette (`⌘K`), keyboard-complete, reduced-motion aware.
 
-## Honest results
+## Benchmark results
 
-Numbers are read from `backend/model/experiments` (regenerate with `make experiments`).
+The table reflects the last run of `make experiments`; the artefacts are in `backend/model/experiments`.
 
 | Module | Selected model | Held-out score | Baseline | Reading |
 |--------|----------------|----------------|----------|---------|
@@ -51,7 +51,7 @@ backend/
   data/             crop profiles, agronomic rules, scenarios
   model/            trained pipelines, metrics, experiment artefacts
   scripts/          train · evaluate · audit_data · run_server · report generators
-  tests/            182 tests
+  tests/            pytest suite and test fixtures (sample farms live here)
 frontend/
   src/app/          routes
   src/components/   ui · layout · landing · studio · result · crops · benchmarks · methodology · history · report-card
