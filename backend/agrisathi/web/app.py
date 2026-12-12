@@ -9,6 +9,7 @@ from flask import Flask, jsonify, request
 
 from agrisathi.config import Config, config
 from agrisathi.utils.logger import get_logger
+from agrisathi.web.middleware import register_error_envelope, register_request_id
 from agrisathi.web.routes.api import api_bp
 
 logger = get_logger("agrisathi.web")
@@ -79,7 +80,9 @@ def create_app(config_name: str = "default") -> Flask:
 
     app.register_blueprint(api_bp)
     _register_cors(app, getattr(app_config, "CORS_ORIGINS", ["*"]))
+    register_request_id(app)
     _register_error_handlers(app)
+    register_error_envelope(app)
 
     logger.info("AgriSathi API initialised (%s).", config_name)
     return app
