@@ -398,21 +398,23 @@ export interface ExperimentsSummaryResponse {
 }
 
 export interface CropProfile {
-  display_name?: string;
-  category?: string;
-  season?: string;
-  water_demand?: string;
-  ideal_soils?: string[];
-  ph_range?: [number, number];
-  temp_range?: [number, number];
-  rainfall_range?: [number, number];
-  optimal_n?: number;
-  optimal_p?: number;
-  optimal_k?: number;
-  growth_duration?: string;
-  yield_potential?: string;
-  kc_mid?: number;
-  notes?: string;
+  display_name: string;
+  category: string;
+  season: string;
+  duration_days: string;
+  yield_potential: string;
+  kc_mid: number;
+  opt_n: number;
+  opt_p: number;
+  opt_k: number;
+  min_ph: number;
+  max_ph: number;
+  water_demand: 'Low' | 'Medium' | 'High' | string;
+  min_temp: number;
+  max_temp: number;
+  frost_sensitive: boolean;
+  ideal_soil: string[];
+  description: string;
 }
 
 export interface CropsListResponse {
