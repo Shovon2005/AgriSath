@@ -21,16 +21,16 @@ export function SegmentedControl<T extends string>({
 }) {
   const name = useId();
   return (
-    <fieldset className={cn('space-y-1.5', className)}>
+    <fieldset className={cn('min-w-0 space-y-1.5', className)}>
       <legend className={cn('text-[13px] font-medium', hideLabel && 'sr-only')}>{label}</legend>
-      <div className="inline-flex w-full rounded-control border border-line bg-sunken/60 p-0.5">
+      <div className="flex w-full gap-0.5 overflow-x-auto rounded-control border border-line bg-sunken/60 p-0.5 [scrollbar-width:none]">
         {options.map((o) => {
           const checked = o.value === value;
           return (
             <label
               key={o.value}
               className={cn(
-                'relative flex-1 cursor-pointer rounded-[5px] px-3 py-1.5 text-center text-[13px] font-medium transition-colors has-[:focus-visible]:shadow-focus',
+                'relative flex-1 cursor-pointer whitespace-nowrap rounded-[5px] px-3 py-1.5 text-center text-[13px] font-medium transition-colors has-[:focus-visible]:shadow-focus',
                 checked ? 'bg-card text-ink shadow-card' : 'text-muted hover:text-ink',
               )}
             >
