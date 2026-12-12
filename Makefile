@@ -1,75 +1,65 @@
-.PHONY: setup setup-backend setup-frontend venv install test train audit experiments report-card run run-backend run-frontend dev clean lint frontend-lint frontend-typecheck frontend-build verify-all
+.PHONY: help setup venv install setup-frontend run-backend run-frontend dev test train audit experiments report-card \
+        lint typecheck frontend-test frontend-build verify-all clean
 
 PYTHON := .venv/bin/python
-PIP := .venv/bin/pip
 PYTEST := .venv/bin/pytest
 
-setup: venv install setup-frontend
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[32m%-16s\033[0m %s\n", $$1, $$2}'
+
+setup: venv install setup-frontend ## One-shot environment setup (Python + Node)
 
 venv:
 	uv venv .venv --python 3.10
 
-install: setup-backend
-
-setup-backend:
+install: ## Install backend dependencies (editable)
 	uv pip install -r backend/requirements.txt -e backend
 
-setup-frontend:
+setup-frontend: ## Install frontend dependencies
 	cd frontend && npm install
 
-run-backend:
-	@echo "Starting AgriSathi Flask REST backend on http://127.0.0.1:5001..."
+run-backend: ## Start the Flask API on :5001
 	$(PYTHON) backend/scripts/run_server.py
 
-run-frontend:
-	@echo "Starting AgriSathi Next.js frontend on http://localhost:3000..."
+run-frontend: ## Start the Next.js UI on :3000
 	cd frontend && npm run dev
 
-run: run-backend
+dev: ## Start API and UI together (Ctrl-C stops both)
+	@trap 'kill 0' INT TERM; \
+	$(PYTHON) backend/scripts/run_server.py & \
+	(cd frontend && npm run dev) & \
+	wait
 
-dev:
-	@echo "=========================================================="
-	@echo " AgriSathi Multi-Service Full-Stack Development Launcher  "
-	@echo "=========================================================="
-	@echo " Launch backend and frontend in separate terminals:"
-	@echo "   Terminal 1 (Backend API):  make run-backend"
-	@echo "   Terminal 2 (Next.js UI):   make run-frontend"
-	@echo "=========================================================="
-	$(PYTHON) backend/scripts/run_server.py
+test: ## Backend tests
+	cd backend && ../$(PYTEST) -q tests/
 
-test:
-	$(PYTEST) -v --tb=short backend/tests/
+train: ## Train and persist all four models
+	$(PYTHON) backend/scripts/train.py
 
-train:
-	uv run python backend/scripts/train.py
+audit: ## Dataset audit report
+	$(PYTHON) backend/scripts/audit_data.py
 
-audit:
-	uv run python backend/scripts/audit_data.py
+experiments: ## Benchmarks, XAI stability, tables
+	$(PYTHON) backend/scripts/evaluate.py
 
-experiments:
-	uv run python backend/scripts/evaluate.py
+report-card: ## Generate the college report-card PDF
+	$(PYTHON) backend/scripts/generate_college_report_card.py
 
-report-card:
-	uv run python backend/scripts/generate_college_report_card.py
-
-verify-all: lint test frontend-build
-
-clean:
-	rm -rf __pycache__ .pytest_cache .coverage htmlcov build dist *.egg-info
-	rm -rf backend/__pycache__ backend/.pytest_cache backend/*.egg-info
-	rm -rf frontend/.next
-	find . -type d -name "__pycache__" -exec rm -rf {} +
-
-frontend-lint:
+lint: ## Python syntax check + ESLint
+	$(PYTHON) -m compileall -q backend/agrisathi backend/scripts
 	cd frontend && npm run lint
 
-frontend-typecheck:
-	cd frontend && npx tsc --noEmit
+typecheck: ## TypeScript type check
+	cd frontend && npm run typecheck
 
-frontend-build:
+frontend-test: ## Frontend unit and component tests
+	cd frontend && npm test
+
+frontend-build: ## Production build of the UI
 	cd frontend && npm run build
 
-lint:
-	$(PYTHON) -c "import ast, glob; [ast.parse(open(f).read(), filename=f) for f in glob.glob('backend/**/*.py', recursive=True) if '.venv' not in f]; print('All backend Python files passed syntax and AST validation.')"
-	cd frontend && npm run lint
-	cd frontend && npx tsc --noEmit
+verify-all: lint typecheck test frontend-test frontend-build ## Everything CI runs
+
+clean: ## Remove caches and build output
+	rm -rf .pytest_cache backend/.pytest_cache backend/*.egg-info frontend/.next
+	find . -type d -name "__pycache__" -not -path "./.venv/*" -not -path "./frontend/node_modules/*" -exec rm -rf {} +
