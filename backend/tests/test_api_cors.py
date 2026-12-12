@@ -38,3 +38,10 @@ def test_cors_predict_response_includes_sanitized_inputs(client, valid_farm_payl
     assert "sanitized_inputs" in data
     assert data["sanitized_inputs"]["N"] == 90
     assert resp.headers.get("Access-Control-Allow-Origin") in ("http://localhost:3000", "*")
+
+
+def test_cors_rejects_unknown_origin_by_default(client):
+    """Unlisted origins must not be echoed back."""
+    resp = client.get("/api/v1/health", headers={"Origin": "https://evil.example"})
+    assert resp.headers.get("Access-Control-Allow-Origin") != "https://evil.example"
+    assert resp.headers.get("Access-Control-Allow-Origin") != "*"

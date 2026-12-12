@@ -47,13 +47,14 @@ class Config:
     EXPERIMENTS_SUMMARY_PATH = EXPERIMENTS_DIR / "experiments_summary.json"
 
     # Web & App Settings
-    SECRET_KEY = os.getenv("SECRET_KEY", "agrisathi-secure-dev-key-2026")
-    DEBUG = os.getenv("FLASK_DEBUG", "True").lower() in ("true", "1", "yes")
+    SECRET_KEY = os.getenv("SECRET_KEY", "agrisathi-dev-only-change-me")
+    DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "yes")
     HOST = os.getenv("FLASK_HOST", "127.0.0.1")
     PORT = int(os.getenv("FLASK_PORT", "5001"))
+    # Comma-separated allow-list. Set CORS_ORIGINS=* to allow any origin (not recommended).
     CORS_ORIGINS = [
         origin.strip()
-        for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,*").split(",")
+        for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
         if origin.strip()
     ]
 
