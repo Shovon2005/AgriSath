@@ -2,6 +2,10 @@
 Shared pytest fixtures for AgriSathi testing.
 """
 
+import io
+import json
+import urllib.error
+
 import pytest
 from agrisathi.web.app import create_app
 
@@ -71,3 +75,45 @@ def arid_farm_payload():
         "frost_risk": 2.0,
         "water_usage_efficiency": 3.8,
     }
+
+
+class _FakeResponse(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+@pytest.fixture
+def open_meteo(monkeypatch):
+    """Stub the Open-Meteo geocoding and forecast endpoints with deterministic payloads."""
+    calls = []
+
+    def fake_urlopen(req, timeout=None):
+        url = req.full_url
+        calls.append(url)
+        if "geocoding" in url or "/search" in url:
+            if "Nowhere" in url:
+                body = {}
+            else:
+                body = {"results": [{"latitude": 22.57, "longitude": 88.36, "name": "Kolkata",
+                                     "admin1": "West Bengal", "country": "India"}]}
+        else:
+            body = {
+                "current": {"temperature_2m": 29.4, "relative_humidity_2m": 77.0,
+                            "precipitation": 0.5, "wind_speed_10m": 10.8},
+                "daily": {"precipitation_sum": [4.2, 0.0]},
+            }
+        return _FakeResponse(json.dumps(body).encode("utf-8"))
+
+    monkeypatch.setattr("agrisathi.utils.weather.urllib.request.urlopen", fake_urlopen)
+    return calls
+
+
+@pytest.fixture
+def open_meteo_down(monkeypatch):
+    def failing_urlopen(req, timeout=None):
+        raise urllib.error.URLError("offline")
+
+    monkeypatch.setattr("agrisathi.utils.weather.urllib.request.urlopen", failing_urlopen)

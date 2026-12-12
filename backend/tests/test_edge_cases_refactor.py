@@ -79,20 +79,18 @@ def test_pdf_report_with_null_confidence_and_strings():
     assert pdf_bytes.startswith(b"%PDF-")
 
 
-def test_weather_zero_coordinates_preserved():
-    # Verify lat=0.0 and lon=0.0 are preserved and not replaced by default baseline coordinates
+def test_weather_zero_coordinates_preserved(open_meteo):
+    # lat=0.0 / lon=0.0 are valid coordinates and must not be treated as missing
     weather = fetch_weather_data(location="Equator Test", latitude=0.0, longitude=0.0)
     assert weather["latitude"] == 0.0
     assert weather["longitude"] == 0.0
 
 
-def test_api_weather_invalid_lat_lon_handling(client):
-    # Non-numeric lat/lon should fall back without 500 error
+def test_api_weather_invalid_lat_lon_without_location(client):
+    # Non-numeric coordinates and no location: nothing to resolve, so 503 rather than a crash
     res = client.get("/api/v1/weather?lat=invalid&lon=corrupt")
-    assert res.status_code == 200
-    data = res.get_json()
-    assert data["status"] == "success"
-    assert "weather" in data
+    assert res.status_code == 503
+    assert res.get_json()["error"] == "Weather Unavailable"
 
 
 def test_api_history_invalid_limit(client):

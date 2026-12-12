@@ -15,7 +15,7 @@ Send `X-Request-ID` to propagate your own correlation id; it is echoed back.
 | POST | `/predict` | Full pipeline: crop ranking, soil, irrigation, fertilizer, hazards, SHAP + LIME; stores history |
 | POST | `/what-if` | `{baseline, adjustments}` → simulated crop and probability shifts |
 | POST | `/report` | Farm inputs → advisory PDF (`application/pdf`) |
-| GET | `/weather?location=` | Live Open-Meteo conditions (falls back to regional baselines) |
+| GET | `/weather?location=` or `?lat=&lon=` | Live Open-Meteo conditions; `503` when the service or location cannot be resolved |
 | GET | `/crops`, `/crops/<name>` | Agronomic profiles |
 | GET/POST/DELETE | `/scenarios`, `/scenarios/<key>` | Preset farms |
 | GET | `/history?crop=&limit=` | Recent assessments |
@@ -24,7 +24,7 @@ Send `X-Request-ID` to propagate your own correlation id; it is echoed back.
 | DELETE | `/history` | Clear all |
 | GET | `/experiments`, `/experiments/audit` | Benchmark summary; dataset audit and preprocessing report |
 | GET | `/college-report-card`, `/college-report-card/snapshot` | Report-card PDF and live metrics |
-| GET/POST | `/rules`, `/rules/reload`, `/weather/baselines[/reload]` | Editable agronomic rule and baseline data |
+| GET/POST | `/rules`, `/rules/reload` | Editable agronomic rule data |
 
 ## Example
 ```bash

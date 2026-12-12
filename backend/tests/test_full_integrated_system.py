@@ -89,7 +89,7 @@ def test_whatif_api_simulation_flow(client, valid_farm_payload):
     assert len(sim["probability_shifts"]) > 0
 
 
-def test_weather_api_geocoding_and_data(client):
+def test_weather_api_geocoding_and_data(client, open_meteo):
     """Verify that /api/v1/weather responds with temperature, humidity, and rainfall."""
     res = client.get("/api/v1/weather?location=Kolkata")
     assert res.status_code == 200

@@ -8,7 +8,7 @@ from flask import Blueprint, request, jsonify, send_file, current_app
 from agrisathi import __version__
 from agrisathi.config import Config
 from agrisathi.core.schemas import safe_float, FEATURE_NAMES
-from agrisathi.core.exceptions import ValidationError, AgriSathiError
+from agrisathi.core.exceptions import ValidationError, AgriSathiError, WeatherUnavailableError
 from agrisathi.ml.predictor import get_predictor
 from agrisathi.ml.whatif import simulate_what_if
 from agrisathi.advisory.profiles import (
@@ -24,12 +24,7 @@ from agrisathi.reports.college_report_card import (
     collect_verified_project_snapshot,
     generate_college_report_card_pdf,
 )
-from agrisathi.utils.weather import (
-    fetch_weather_data,
-    get_regional_weather_baselines,
-    update_weather_baselines,
-    reload_weather_baselines,
-)
+from agrisathi.utils.weather import fetch_weather_data
 from agrisathi.data.scenarios import (
     get_farm_scenarios,
     get_farm_scenario,
@@ -347,56 +342,19 @@ def generate_report():
 
 @api_bp.route("/weather", methods=["GET"])
 def get_weather():
-    """Retrieve current weather and forecast for given location or coordinates."""
-    location = request.args.get("location", "Local Farm")
+    """Current weather and 24 h rainfall forecast for a location or coordinates."""
+    location = request.args.get("location", "")
     lat = request.args.get("lat") or request.args.get("latitude")
     lon = request.args.get("lon") or request.args.get("longitude")
 
     lat_val = safe_float(lat, None) if lat is not None else None
     lon_val = safe_float(lon, None) if lon is not None else None
 
-    weather = fetch_weather_data(location=location, latitude=lat_val, longitude=lon_val)
-    return jsonify({
-        "status": "success",
-        "weather": weather,
-    }), 200
-
-
-@api_bp.route("/weather/baselines", methods=["GET"])
-def list_weather_baselines():
-    """Retrieve dynamic regional weather baselines."""
-    baselines = get_regional_weather_baselines()
-    return jsonify({
-        "status": "success",
-        "count": len(baselines),
-        "baselines": baselines,
-    }), 200
-
-
-@api_bp.route("/weather/baselines", methods=["POST", "PUT"])
-def update_baselines():
-    """Dynamically update or register regional agro-climatic weather baselines."""
-    payload = request.get_json(silent=True)
-    if not payload or not isinstance(payload, dict):
-        return jsonify({"error": "Bad Request", "message": "Missing or invalid JSON body."}), 400
-
-    updated = update_weather_baselines(payload)
-    return jsonify({
-        "status": "success",
-        "message": "Regional weather baselines updated successfully.",
-        "baselines": updated,
-    }), 200
-
-
-@api_bp.route("/weather/baselines/reload", methods=["POST"])
-def reload_baselines():
-    """Reload regional agro-climatic weather baselines from configuration storage."""
-    baselines = reload_weather_baselines()
-    return jsonify({
-        "status": "success",
-        "message": "Regional weather baselines reloaded successfully.",
-        "baselines": baselines,
-    }), 200
+    try:
+        weather = fetch_weather_data(location=location, latitude=lat_val, longitude=lon_val)
+    except WeatherUnavailableError as e:
+        return jsonify({"status": "error", "error": "Weather Unavailable", "message": e.message}), 503
+    return jsonify({"status": "success", "weather": weather}), 200
 
 
 @api_bp.route("/history", methods=["GET"])

@@ -17,7 +17,6 @@ from agrisathi.advisory.fertilizer import calculate_fertilizer_guidance
 from agrisathi.advisory.irrigation import calculate_irrigation_advisory
 from agrisathi.advisory.risk import assess_environmental_risks
 from agrisathi.advisory.comparison import build_crop_comparison_matrix
-from agrisathi.utils.weather import fetch_weather_data
 from agrisathi.data.scenarios import (
     get_farm_scenarios,
     get_scenario_parameters_map,
@@ -39,20 +38,6 @@ def test_agronomic_rules_file_exists_and_valid():
     assert "fertilizer_conversions" in data
     assert "soil_thresholds" in data
     assert "irrigation_rules" in data
-
-
-def test_regional_weather_baselines_file_exists_and_valid():
-    assert Config.REGIONAL_WEATHER_PATH.exists()
-    with open(Config.REGIONAL_WEATHER_PATH, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    assert "regions" in data
-    regions = data["regions"]
-    assert "punjab" in regions
-    assert "bengal" in regions
-    assert "maharashtra" in regions
-    assert "rajasthan" in regions
-    assert "kerala" in regions
-    assert "default" in regions
 
 
 def test_farm_scenarios_file_exists_and_valid():
@@ -154,18 +139,6 @@ def test_whatif_categorical_switch_cleanly():
     assert any(c["field"] == "soil_type" for c in res["changes_applied"])
     assert any(c["field"] == "rainfall" for c in res["changes_applied"])
     assert len(res["probability_shifts"]) > 0
-
-
-def test_weather_dynamic_state_baseline_matching():
-    """Verify that entering different states resolves to their dynamic baselines when offline."""
-    w_punjab = fetch_weather_data(location="Punjab, India")
-    assert w_punjab["temperature"] == 22.0 or w_punjab["status"] == "online"
-
-    w_rajasthan = fetch_weather_data(location="Rajasthan Desert")
-    assert w_rajasthan["temperature"] == 32.0 or w_rajasthan["status"] == "online"
-
-    w_kerala = fetch_weather_data(location="Kerala Backwaters")
-    assert w_kerala["temperature"] == 28.0 or w_kerala["status"] == "online"
 
 
 def test_dynamic_environmental_risk_rules():

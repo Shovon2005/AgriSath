@@ -211,47 +211,6 @@ def test_api_scenario_validation_errors(client):
     assert res3.status_code == 404
 
 
-def test_api_weather_baselines(client):
-    res = client.get("/api/v1/weather/baselines")
-    assert res.status_code == 200
-    data = res.get_json()
-    assert data["status"] == "success"
-    assert data["count"] >= 5
-    assert "punjab" in data["baselines"]
-    assert "bengal" in data["baselines"]
-
-
-def test_api_weather_baselines_update_and_reload(client):
-    from agrisathi.config import Config
-    from agrisathi.utils.weather import reload_weather_baselines
-
-    orig_text = Config.REGIONAL_WEATHER_PATH.read_text(encoding="utf-8")
-    try:
-        custom_baseline = {
-            "himalayan_valley": {
-                "name": "Himalayan High Altitude Valley",
-                "temperature": 14.0,
-                "humidity": 45.0,
-                "rainfall": 60.0,
-                "wind_speed": 4.5,
-                "expected_rain": 1.0,
-                "latitude": 32.2,
-                "longitude": 77.1,
-            }
-        }
-        res_post = client.post("/api/v1/weather/baselines", json=custom_baseline)
-        assert res_post.status_code == 200
-        assert "himalayan_valley" in res_post.get_json()["baselines"]
-
-        # Reload
-        res_reload = client.post("/api/v1/weather/baselines/reload")
-        assert res_reload.status_code == 200
-        assert res_reload.get_json()["status"] == "success"
-    finally:
-        Config.REGIONAL_WEATHER_PATH.write_text(orig_text, encoding="utf-8")
-        reload_weather_baselines()
-
-
 def test_api_crop_update(client):
     new_profile = {
         "display_name": "Golden Quinoa",
@@ -276,4 +235,3 @@ def test_api_crop_update(client):
     finally:
         Config.CROP_PROFILES_PATH.write_text(orig_text, encoding="utf-8")
         reset_profiles_cache()
-

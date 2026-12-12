@@ -1,8 +1,11 @@
 """
 Unit tests for Weather Client and Historical Prediction Persistence (Phase 7).
-Verifies weather client fallback, SQLite prediction storage, querying, and filtering.
+Verifies the weather client, SQLite prediction storage, querying, and filtering.
 """
 
+import pytest
+
+from agrisathi.core.exceptions import WeatherUnavailableError
 from agrisathi.utils.weather import fetch_weather_data
 from agrisathi.data.history import (
     save_prediction_record,
@@ -12,20 +15,29 @@ from agrisathi.data.history import (
 )
 
 
-def test_weather_fallback():
-    data = fetch_weather_data(location="Punjab")
-    assert "temperature" in data
-    assert "humidity" in data
-    assert "rainfall" in data
-    assert "wind_speed" in data
-    assert "expected_rainfall_24h" in data
-    assert data["temperature"] > 0
+def test_weather_by_location(open_meteo):
+    data = fetch_weather_data(location="Kolkata")
+    assert data["status"] == "online"
+    assert data["location"] == "Kolkata, West Bengal, India"
+    assert data["temperature"] == 29.4
+    assert data["humidity"] == 77.0
+    assert data["wind_speed"] == 3.0  # 10.8 km/h -> m/s
+    assert data["expected_rainfall_24h"] == 4.2
 
 
-def test_weather_unknown_location_fallback():
-    data = fetch_weather_data(location="UnknownVillageXYZ123")
-    assert data["status"] in ("online", "cached_fallback")
-    assert data["temperature"] == 25.0  # default baseline
+def test_weather_unresolvable_location_raises(open_meteo):
+    with pytest.raises(WeatherUnavailableError):
+        fetch_weather_data(location="Nowhere")
+
+
+def test_weather_blank_location_raises():
+    with pytest.raises(WeatherUnavailableError):
+        fetch_weather_data(location="  ")
+
+
+def test_weather_service_down_raises(open_meteo_down):
+    with pytest.raises(WeatherUnavailableError):
+        fetch_weather_data(latitude=10.0, longitude=20.0)
 
 
 def test_history_save_and_retrieve(valid_farm_payload):
@@ -79,7 +91,7 @@ def test_history_filter_by_crop(valid_farm_payload):
     assert maize_recs[0]["crop"] == "Maize"
 
 
-def test_api_weather_and_history(client, valid_farm_payload):
+def test_api_weather_and_history(client, valid_farm_payload, open_meteo):
     # Test weather endpoint
     resp_w = client.get("/api/v1/weather?location=Delhi")
     assert resp_w.status_code == 200

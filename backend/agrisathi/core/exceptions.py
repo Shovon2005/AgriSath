@@ -35,3 +35,8 @@ class AdvisoryCalculationError(AgriSathiError):
 class ReportGenerationError(AgriSathiError):
     """Raised when PDF report generation fails."""
     pass
+
+
+class WeatherUnavailableError(AgriSathiError):
+    """Raised when live weather cannot be resolved or fetched."""
+    pass
