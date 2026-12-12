@@ -430,3 +430,40 @@ export interface DatasetAuditResponse {
   };
   preprocessing: Record<string, any>;
 }
+
+export interface ApiMeta {
+  status: 'success';
+  service: string;
+  version: string;
+  model_loaded: boolean;
+  crop_count: number;
+  feature_count: number;
+  modules: string[];
+  explainability: string[];
+  endpoints: string[];
+}
+
+export interface HistoryStats {
+  total: number;
+  average_confidence: number;
+  average_soil_score: number;
+  unique_crops: number;
+  top_crops: { crop: string; count: number }[];
+  fertility_breakdown: Record<string, number>;
+  irrigation_breakdown: Record<string, number>;
+  season_breakdown: Record<string, number>;
+}
+
+export interface ApiErrorBody {
+  status: 'error';
+  error: string;
+  message: string;
+  details?: Record<string, string>;
+  request_id?: string;
+}
+
+export interface FarmScenario {
+  name?: string;
+  description?: string;
+  [field: string]: unknown;
+}
