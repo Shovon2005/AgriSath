@@ -199,3 +199,69 @@ def clear_history() -> bool:
     finally:
         if conn is not None:
             conn.close()
+
+
+def delete_prediction(record_id: int) -> bool:
+    """Delete one history record. Returns True if a row was removed."""
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn:
+            cur = conn.execute("DELETE FROM predictions_history WHERE id = ?", (record_id,))
+            return cur.rowcount > 0
+    except Exception as e:
+        logger.error("Failed to delete prediction %s: %s", record_id, e)
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def get_history_stats() -> Dict[str, Any]:
+    """Aggregate statistics over all stored predictions."""
+    empty = {
+        "total": 0,
+        "average_confidence": 0.0,
+        "average_soil_score": 0.0,
+        "unique_crops": 0,
+        "top_crops": [],
+        "fertility_breakdown": {},
+        "irrigation_breakdown": {},
+        "season_breakdown": {},
+    }
+    conn = None
+    try:
+        conn = get_db_connection()
+        row = conn.execute(
+            "SELECT COUNT(*) AS n, AVG(confidence) AS c, AVG(soil_score) AS s, "
+            "COUNT(DISTINCT crop) AS u FROM predictions_history"
+        ).fetchone()
+        if not row or not row["n"]:
+            return empty
+
+        def group(column: str) -> Dict[str, int]:
+            cur = conn.execute(
+                f"SELECT {column} AS k, COUNT(*) AS n FROM predictions_history GROUP BY {column}"
+            )
+            return {r["k"]: r["n"] for r in cur.fetchall()}
+
+        top = conn.execute(
+            "SELECT crop, COUNT(*) AS n FROM predictions_history "
+            "GROUP BY crop ORDER BY n DESC, crop ASC LIMIT 5"
+        ).fetchall()
+        return {
+            "total": row["n"],
+            "average_confidence": round(row["c"] or 0.0, 2),
+            "average_soil_score": round(row["s"] or 0.0, 1),
+            "unique_crops": row["u"],
+            "top_crops": [{"crop": r["crop"], "count": r["n"]} for r in top],
+            "fertility_breakdown": group("fertility_class"),
+            "irrigation_breakdown": group("irrigation_priority"),
+            "season_breakdown": group("season"),
+        }
+    except Exception as e:
+        logger.error("Failed to compute history stats: %s", e)
+        return empty
+    finally:
+        if conn is not None:
+            conn.close()
