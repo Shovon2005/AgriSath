@@ -463,7 +463,9 @@ export interface ApiErrorBody {
 }
 
 export interface FarmScenario {
-  name?: string;
-  description?: string;
-  [field: string]: unknown;
+  key: string;
+  title: string;
+  category: string;
+  description: string;
+  parameters: Partial<import('./schemas').FarmInputs>;
 }
