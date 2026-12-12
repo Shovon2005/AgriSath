@@ -56,7 +56,7 @@ frontend/
   src/app/          routes
   src/components/   ui · layout · landing · studio · result · crops · benchmarks · methodology · history · report-card
   src/lib/ hooks/ types/
-docs/               DESIGN · ARCHITECTURE · API · PAPER_TRACEABILITY · plans/
+docs/               DESIGN · ARCHITECTURE · API · PAPER_TRACEABILITY
 ```
 
 ## Common commands
