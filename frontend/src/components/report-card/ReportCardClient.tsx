@@ -19,9 +19,15 @@ interface Details {
 }
 const EMPTY: Details = { institution: '', department: 'Department of Computer Science and Engineering', students: '', roll: '', guide: '', year: '2025-2026' };
 
-const text = (value: string, onChange: (v: string) => void) => ({ id, describedBy }: { id: string; describedBy?: string }) => (
-  <input id={id} aria-describedby={describedBy} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-full rounded-control border border-line bg-sunken/60 px-3 text-sm outline-none focus:border-leaf focus:shadow-focus" />
-);
+function TextField({ label, hint, value, onChange }: { label: string; hint?: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <Field label={label} hint={hint}>
+      {({ id, describedBy }) => (
+        <input id={id} aria-describedby={describedBy} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-full rounded-control border border-line bg-sunken/60 px-3 text-sm outline-none focus:border-leaf focus:shadow-focus" />
+      )}
+    </Field>
+  );
+}
 
 export function ReportCardClient() {
   const snap = useAsync((s) => api.collegeSnapshot(s), [], 'snapshot');
@@ -56,12 +62,12 @@ export function ReportCardClient() {
         <Card className="no-print self-start">
           <CardHeader><CardTitle>Cover details</CardTitle></CardHeader>
           <CardBody className="space-y-4">
-            <Field label="Institution">{(p) => text(d.institution, set('institution'))(p)}</Field>
-            <Field label="Department">{(p) => text(d.department, set('department'))(p)}</Field>
-            <Field label="Student names" hint="Comma-separated">{(p) => text(d.students, set('students'))(p)}</Field>
-            <Field label="Roll numbers">{(p) => text(d.roll, set('roll'))(p)}</Field>
-            <Field label="Faculty guide">{(p) => text(d.guide, set('guide'))(p)}</Field>
-            <Field label="Academic year">{(p) => text(d.year, set('year'))(p)}</Field>
+            <TextField label="Institution" value={d.institution} onChange={set('institution')} />
+            <TextField label="Department" value={d.department} onChange={set('department')} />
+            <TextField label="Student names" hint="Comma-separated" value={d.students} onChange={set('students')} />
+            <TextField label="Roll numbers" value={d.roll} onChange={set('roll')} />
+            <TextField label="Faculty guide" value={d.guide} onChange={set('guide')} />
+            <TextField label="Academic year" value={d.year} onChange={set('year')} />
             <p className="text-xs text-muted">Saved in this browser only. Empty fields appear as bracketed placeholders in the PDF.</p>
           </CardBody>
         </Card>

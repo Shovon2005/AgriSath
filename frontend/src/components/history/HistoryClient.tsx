@@ -34,7 +34,7 @@ export function HistoryClient() {
     setPage(0);
   }, [params, pathname, router]);
 
-  const all = hist.data?.history ?? [];
+  const all = useMemo(() => hist.data?.history ?? [], [hist.data]);
   const options = useMemo(() => ({
     crops: Array.from(new Set(all.map((r) => r.crop))).sort(),
     seasons: Array.from(new Set(all.map((r) => r.season))).sort(),
