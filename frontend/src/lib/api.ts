@@ -105,6 +105,9 @@ export const api = {
     return data.scenarios ?? {};
   },
 
+  saveScenario: (scenario: { key: string; title: string; category?: string; parameters: Partial<FarmInputs> }) =>
+    request<{ status: string; scenario: FarmScenario }>('/api/v1/scenarios', { method: 'POST', body: scenario }),
+
   predict: (inputs: Partial<FarmInputs>, signal?: AbortSignal) =>
     request<PredictResponse>('/api/v1/predict', { method: 'POST', body: inputs, signal, timeout: SLOW_TIMEOUT }),
 

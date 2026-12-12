@@ -468,6 +468,6 @@ export interface FarmScenario {
   key: string;
   title: string;
   category: string;
-  description: string;
+  description?: string;
   parameters: Partial<import('./schemas').FarmInputs>;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, AlertCircle, Circle, Play } from 'lucide-react';
+import { Check, AlertCircle, Circle, Play, Save } from 'lucide-react';
 import { Badge, Button, Card, CardBody, RadialGauge } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { FIELD_COUNT, SECTION_LABELS, sectionStatus, type SectionId } from '@/lib/farm-form';
@@ -8,7 +8,7 @@ import type { FarmForm } from '@/hooks/useFarmForm';
 
 const ORDER: SectionId[] = ['soil', 'context', 'climate', 'management'];
 
-export function SummaryRail({ form, submitting, onSubmit, onReset }: { form: FarmForm; submitting: boolean; onSubmit: () => void; onReset: () => void }) {
+export function SummaryRail({ form, submitting, onSubmit, onSave, onReset }: { form: FarmForm; submitting: boolean; onSubmit: () => void; onSave: () => void; onReset: () => void }) {
   const { values: v, derived: d, errors, progress } = form;
   const errorCount = Object.keys(errors).length;
 
@@ -73,6 +73,9 @@ export function SummaryRail({ form, submitting, onSubmit, onReset }: { form: Far
           <div className="space-y-2">
             <Button className="w-full" size="lg" loading={submitting} leadingIcon={<Play size={16} />} onClick={onSubmit}>
               {submitting ? 'Analysing…' : 'Run assessment'}
+            </Button>
+            <Button className="w-full" variant="secondary" size="sm" leadingIcon={<Save size={14} />} onClick={onSave} disabled={!form.dirty}>
+              Save as scenario
             </Button>
             <Button className="w-full" variant="ghost" size="sm" onClick={onReset} disabled={!form.dirty}>
               Discard changes

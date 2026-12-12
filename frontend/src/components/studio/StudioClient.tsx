@@ -14,6 +14,7 @@ import { ContextSection } from './ContextSection';
 import { ManagementSection } from './ManagementSection';
 import { ScenarioPicker } from './ScenarioPicker';
 import { SoilSection } from './SoilSection';
+import { SaveScenarioDialog, scenarioKey } from './SaveScenarioDialog';
 import { SummaryRail } from './SummaryRail';
 
 export function StudioClient() {
@@ -24,6 +25,9 @@ export function StudioClient() {
   const scenarios = useAsync((s) => api.scenarios(s), [], 'scenarios');
   const [active, setActive] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string>();
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
   const list = Object.values(scenarios.data ?? {});
@@ -45,6 +49,23 @@ export function StudioClient() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted, form.hydrated, scenarios.data]);
+
+  const saveScenario = async (title: string, category: string) => {
+    setSaving(true);
+    setSaveError(undefined);
+    try {
+      const key = scenarioKey(title);
+      const res = await api.saveScenario({ key, title, category: category || undefined, parameters: toPayload(form.values) });
+      scenarios.reload();
+      setActive(res.scenario.key);
+      setSaveOpen(false);
+      toast.success(`Saved “${title}”`, 'It now appears under Saved scenarios.');
+    } catch (e) {
+      setSaveError(e instanceof ApiError ? e.message : 'Could not save the scenario.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const submit = async () => {
     form.touchAll();
@@ -115,8 +136,9 @@ export function StudioClient() {
           <ClimateSection form={form} index={3} />
           <ManagementSection form={form} index={4} />
         </form>
-        <SummaryRail form={form} submitting={submitting} onSubmit={submit} onReset={() => (form.reset(), setActive(undefined))} />
+        <SummaryRail form={form} submitting={submitting} onSubmit={submit} onSave={() => setSaveOpen(true)} onReset={() => (form.reset(), setActive(undefined))} />
       </div>
+      <SaveScenarioDialog open={saveOpen} saving={saving} error={saveError} onClose={() => setSaveOpen(false)} onSave={saveScenario} />
     </div>
   );
 }

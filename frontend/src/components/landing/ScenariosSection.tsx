@@ -36,7 +36,7 @@ export function ScenariosSection() {
                         <ArrowUpRight size={18} className="text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-leaf" />
                       </div>
                       <h3 className="text-xl">{s.title}</h3>
-                      <p className="text-sm text-muted">{s.description}</p>
+                      {s.description && <p className="text-sm text-muted">{s.description}</p>}
                     </CardBody>
                   </Card>
                 </Link>
