@@ -1,177 +1,149 @@
 /**
- * AgriSathi API Service Layer.
- * Provides type-safe async functions to communicate with the Flask Python backend.
+ * AgriSathi API client — typed, abortable, with timeouts and a structured ApiError.
  */
 
-import { FarmInputs } from '@/types/schemas';
-import {
-  PredictResponse,
-  WhatIfResponse,
-  WeatherResponse,
-  HistoryResponse,
-  HistoryRecord,
-  ExperimentsSummaryResponse,
+import type { FarmInputs } from '@/types/schemas';
+import type {
+  ApiErrorBody,
+  ApiMeta,
+  CropProfile,
   CropsListResponse,
   DatasetAuditResponse,
+  ExperimentsSummaryResponse,
+  FarmScenario,
+  HistoryRecord,
+  HistoryResponse,
+  HistoryStats,
+  PredictResponse,
+  WeatherResponse,
+  WhatIfResponse,
 } from '@/types/api';
 
-const BASE_URL = typeof window !== 'undefined'
-  ? '' // Uses Next.js proxy rewrites in browser
-  : (process.env.BACKEND_API_URL || 'http://127.0.0.1:5001');
+const BASE_URL = typeof window !== 'undefined' ? '' : process.env.BACKEND_API_URL || 'http://127.0.0.1:5001';
+const DEFAULT_TIMEOUT = 20_000;
+const SLOW_TIMEOUT = 90_000;
 
-async function handleResponse<T>(res: Response): Promise<T> {
-  const contentType = res.headers.get('content-type') || '';
-  if (!res.ok) {
-    if (contentType.includes('application/json')) {
-      const errJson = await res.json();
-      throw new Error(errJson.message || errJson.error || `HTTP error ${res.status}`);
-    }
-    const text = await res.text();
-    throw new Error(text || `HTTP error ${res.status}`);
+export class ApiError extends Error {
+  readonly status: number;
+  readonly details: Record<string, string>;
+  readonly requestId?: string;
+  /** True when the server could not be reached at all. */
+  readonly offline: boolean;
+
+  constructor(message: string, opts: { status?: number; details?: Record<string, string>; requestId?: string; offline?: boolean } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = opts.status ?? 0;
+    this.details = opts.details ?? {};
+    this.requestId = opts.requestId;
+    this.offline = opts.offline ?? false;
   }
-  return res.json() as Promise<T>;
 }
 
-export const api = {
-  /**
-   * Health check to ensure model and backend services are operational.
-   */
-  async checkHealth(): Promise<{ status: string; model_loaded: boolean; version: string }> {
-    const res = await fetch(`${BASE_URL}/api/v1/health`, { method: 'GET' });
-    return handleResponse(res);
-  },
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  body?: unknown;
+  signal?: AbortSignal;
+  timeout?: number;
+  raw?: boolean;
+}
 
-  /**
-   * Fetch predefined farm scenarios (Wetland Rice, Semi-Arid Chickpea, etc.).
-   */
-  async fetchScenarios(): Promise<Record<string, any>> {
-    const res = await fetch(`${BASE_URL}/api/v1/scenarios`, { method: 'GET' });
-    const data = await handleResponse<{ status: string; scenarios: Record<string, any> }>(res);
-    return data.scenarios || {};
-  },
+async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), opts.timeout ?? DEFAULT_TIMEOUT);
+  const onAbort = () => controller.abort(opts.signal?.reason);
+  opts.signal?.addEventListener('abort', onAbort);
 
-  /**
-   * Run full ML prediction pipeline and agronomic advisory engines.
-   */
-  async predictCrop(inputs: Partial<FarmInputs>): Promise<PredictResponse> {
-    const res = await fetch(`${BASE_URL}/api/v1/predict`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(inputs),
-    });
-    return handleResponse<PredictResponse>(res);
-  },
-
-  /**
-   * Fetch live weather data via Open-Meteo API.
-   */
-  async fetchLiveWeather(location: string = 'Local Farm'): Promise<WeatherResponse> {
-    const url = `${BASE_URL}/api/v1/weather?location=${encodeURIComponent(location)}`;
-    const res = await fetch(url, { method: 'GET' });
-    return handleResponse<WeatherResponse>(res);
-  },
-
-  /**
-   * Simulate a What-If scenario with parameter adjustments.
-   */
-  async simulateWhatIf(
-    baseline: Record<string, any>,
-    adjustments: Record<string, any>
-  ): Promise<WhatIfResponse> {
-    const res = await fetch(`${BASE_URL}/api/v1/what-if`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        baseline,
-        adjustments,
-      }),
-    });
-    return handleResponse<WhatIfResponse>(res);
-  },
-
-  /**
-   * Fetch historical prediction records with optional crop filter.
-   */
-  async fetchHistory(crop?: string, limit: number = 50): Promise<HistoryResponse> {
-    const params = new URLSearchParams();
-    if (crop) params.set('crop', crop);
-    params.set('limit', limit.toString());
-
-    const res = await fetch(`${BASE_URL}/api/v1/history?${params.toString()}`, {
-      method: 'GET',
-    });
-    return handleResponse<HistoryResponse>(res);
-  },
-
-  /**
-   * Fetch single historical record details by record ID.
-   */
-  async fetchHistoryDetail(recordId: number): Promise<{ status: string; record: HistoryRecord }> {
-    const res = await fetch(`${BASE_URL}/api/v1/history/${recordId}`, {
-      method: 'GET',
-    });
-    return handleResponse(res);
-  },
-
-  /**
-   * Download official PDF report as a binary blob and trigger browser download.
-   */
-  async downloadReportPdf(inputs: Record<string, any>, filename: string = 'agrisathi_advisory_report.pdf'): Promise<void> {
-    const res = await fetch(`${BASE_URL}/api/v1/report`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(inputs),
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      method: opts.method ?? 'GET',
+      headers: opts.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      signal: controller.signal,
     });
 
     if (!res.ok) {
-      throw new Error(`Failed to generate PDF: ${res.statusText}`);
+      let body: Partial<ApiErrorBody> = {};
+      try {
+        body = await res.json();
+      } catch {
+        /* non-JSON error body */
+      }
+      throw new ApiError(body.message || body.error || `Request failed (${res.status})`, {
+        status: res.status,
+        details: body.details,
+        requestId: body.request_id ?? res.headers.get('X-Request-ID') ?? undefined,
+      });
     }
+    return (opts.raw ? res : await res.json()) as T;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (opts.signal?.aborted) throw err; // caller cancelled — let it propagate untouched
+    if (err instanceof DOMException && err.name === 'TimeoutError') {
+      throw new ApiError('The server took too long to respond.', { status: 504 });
+    }
+    throw new ApiError('Cannot reach the AgriSathi API. Is the backend running on port 5001?', { offline: true });
+  } finally {
+    clearTimeout(timer);
+    opts.signal?.removeEventListener('abort', onAbort);
+  }
+}
 
+function query(params: Record<string, string | number | undefined>): string {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => v !== undefined && v !== '' && qs.set(k, String(v)));
+  const s = qs.toString();
+  return s ? `?${s}` : '';
+}
+
+export const api = {
+  health: (signal?: AbortSignal) => request<{ status: string; model_loaded: boolean; version: string }>('/api/v1/health', { signal, timeout: 6000 }),
+  meta: (signal?: AbortSignal) => request<ApiMeta>('/api/v1/meta', { signal }),
+
+  async scenarios(signal?: AbortSignal): Promise<Record<string, FarmScenario>> {
+    const data = await request<{ scenarios: Record<string, FarmScenario> }>('/api/v1/scenarios', { signal });
+    return data.scenarios ?? {};
+  },
+
+  predict: (inputs: Partial<FarmInputs>, signal?: AbortSignal) =>
+    request<PredictResponse>('/api/v1/predict', { method: 'POST', body: inputs, signal, timeout: SLOW_TIMEOUT }),
+
+  whatIf: (baseline: Record<string, unknown>, adjustments: Record<string, unknown>, signal?: AbortSignal) =>
+    request<WhatIfResponse>('/api/v1/what-if', { method: 'POST', body: { baseline, adjustments }, signal, timeout: SLOW_TIMEOUT }),
+
+  weather: (location: string, signal?: AbortSignal) =>
+    request<WeatherResponse>(`/api/v1/weather${query({ location })}`, { signal }),
+
+  crops: (signal?: AbortSignal) => request<CropsListResponse>('/api/v1/crops', { signal }),
+  crop: (name: string, signal?: AbortSignal) =>
+    request<{ crop: string; profile: CropProfile }>(`/api/v1/crops/${encodeURIComponent(name)}`, { signal }),
+
+  history: (opts: { crop?: string; limit?: number } = {}, signal?: AbortSignal) =>
+    request<HistoryResponse>(`/api/v1/history${query({ crop: opts.crop, limit: opts.limit ?? 100 })}`, { signal }),
+  historyRecord: (id: number, signal?: AbortSignal) =>
+    request<{ status: string; record: HistoryRecord }>(`/api/v1/history/${id}`, { signal }),
+  historyStats: (signal?: AbortSignal) => request<{ stats: HistoryStats }>('/api/v1/history/stats', { signal }),
+  deleteHistoryRecord: (id: number) => request<{ status: string }>(`/api/v1/history/${id}`, { method: 'DELETE' }),
+  clearHistory: () => request<{ status: string }>('/api/v1/history', { method: 'DELETE' }),
+
+  experiments: (signal?: AbortSignal) => request<ExperimentsSummaryResponse>('/api/v1/experiments', { signal }),
+  audit: (signal?: AbortSignal) => request<DatasetAuditResponse>('/api/v1/experiments/audit', { signal }),
+
+  collegeSnapshot: (signal?: AbortSignal) =>
+    request<{ status: string; snapshot: Record<string, unknown> }>('/api/v1/college-report-card/snapshot', { signal }),
+  collegeReportUrl: (params: Record<string, string>) => `${BASE_URL}/api/v1/college-report-card${query(params)}`,
+
+  /** Generate the advisory PDF and trigger a browser download. */
+  async downloadReport(inputs: Record<string, unknown>, filename = 'agrisathi-advisory-report.pdf'): Promise<void> {
+    const res = await request<Response>('/api/v1/report', { method: 'POST', body: inputs, raw: true, timeout: SLOW_TIMEOUT });
     const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-  },
-
-  /**
-   * Fetch 4-module experimental benchmarks, XAI stability, and dataset audit.
-   */
-  async fetchExperiments(): Promise<ExperimentsSummaryResponse> {
-    const res = await fetch(`${BASE_URL}/api/v1/experiments`, { method: 'GET' });
-    return handleResponse<ExperimentsSummaryResponse>(res);
-  },
-
-  async fetchAudit(): Promise<DatasetAuditResponse> {
-    const res = await fetch(`${BASE_URL}/api/v1/experiments/audit`, { method: 'GET' });
-    return handleResponse<DatasetAuditResponse>(res);
-  },
-
-  /**
-   * Fetch all 22 supported crops and their agronomic envelopes.
-   */
-  async fetchCrops(): Promise<CropsListResponse> {
-    const res = await fetch(`${BASE_URL}/api/v1/crops`, { method: 'GET' });
-    return handleResponse<CropsListResponse>(res);
-  },
-
-  async fetchCollegeSnapshot(): Promise<{ status: string; snapshot: Record<string, any> }> {
-    const res = await fetch(`${BASE_URL}/api/v1/college-report-card/snapshot`, { method: 'GET' });
-    return handleResponse(res);
-  },
-
-  getCollegeReportCardPdfUrl(params: Record<string, string>): string {
-    const qs = new URLSearchParams(params).toString();
-    return `${BASE_URL}/api/v1/college-report-card?${qs}`;
+    a.remove();
+    URL.revokeObjectURL(url);
   },
 };
