@@ -1,7 +1,8 @@
 """
 Smart Irrigation Advisory Engine.
 Estimates water stress indices based on soil moisture, climate parameters, and crop demand
-using dynamic irrigation rules and FAO-56 Penman-Monteith ETc estimation.
+from the irrigation rules and a compact temperature/humidity/wind ET0 approximation
+(not full FAO-56 Penman-Monteith).
 """
 
 from typing import Dict, Any, List, Optional
@@ -70,7 +71,6 @@ def calculate_irrigation_advisory(
     """
     Computes precise irrigation scheduling, priority level, and water management guidelines.
     Accepts crop_name (str) and/or crop_profile (dict or str).
-    Uses dynamic irrigation rules.
     """
     farm_data = farm_data or {}
     crop_name, crop_profile = resolve_crop_profile(crop_name, crop_profile, default_crop="rice")
@@ -86,7 +86,7 @@ def calculate_irrigation_advisory(
     suppress_heavy = _safe_float(rules.get("rainfall_suppress_heavy_mm"), 15.0)
     suppress_light = _safe_float(rules.get("rainfall_suppress_light_mm"), 5.0)
 
-    # Dynamic climate & irrigation thresholds
+    # Climate and irrigation thresholds
     et_high_temp = _safe_float(rules.get("et_high_temp_c"), 32.0)
     et_low_hum = _safe_float(rules.get("et_low_humidity"), 50.0)
     et_wind_speed = _safe_float(rules.get("et_wind_speed_mps"), 6.0)
@@ -195,7 +195,7 @@ def calculate_irrigation_advisory(
     elif water_source == "Groundwater" and moisture < gw_dry_moist:
         actions.append("Monitor groundwater salinity/EC levels before heavy pumping during dry spells.")
 
-    # 4. Daily Crop Evapotranspiration (ETc) estimation via FAO-56 Penman/Hargreaves principles
+    # 4. Daily Crop Evapotranspiration (ETc) estimation from a temperature/humidity/wind ET0 approximation
     base_et0 = max(1.5, min(8.5, 0.16 * (temperature + 4.0) * (1.0 - (humidity / 160.0)) + (wind_speed * 0.12)))
 
     # Stage crop coefficient Kc

@@ -1,5 +1,5 @@
 """
-Unit tests targeting edge cases, robustness, and refactored pathways.
+Edge-case tests: null inputs, zero coordinates, malformed parameters.
 """
 
 import pandas as pd

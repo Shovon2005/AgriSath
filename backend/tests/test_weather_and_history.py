@@ -1,5 +1,5 @@
 """
-Unit tests for Weather Client and Historical Prediction Persistence (Phase 7).
+Tests for the weather client and prediction history persistence.
 Verifies the weather client, SQLite prediction storage, querying, and filtering.
 """
 

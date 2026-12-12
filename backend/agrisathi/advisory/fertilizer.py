@@ -1,7 +1,7 @@
 """
 Crop-Specific Fertilizer Recommendation Engine.
 Calculates NPK nutritional deficits and commercial fertilizer dosages (Urea, DAP, SSP, MOP)
-using dynamic agronomic conversion rates and organic alternatives.
+using the conversion rates and organic guidelines in the agronomic rules.
 """
 
 from typing import Dict, Any, List
@@ -74,7 +74,6 @@ def calculate_fertilizer_guidance(
     """
     Computes precise fertilizer guidance based on current soil NPK and target crop requirements.
     Accepts crop_name (str) and/or crop_profile (dict or str).
-    Uses dynamic conversions and organic guidelines.
     """
     farm_data = farm_data or {}
     crop_name, crop_profile = resolve_crop_profile(crop_name, crop_profile, default_crop="rice")
@@ -193,7 +192,7 @@ def calculate_fertilizer_guidance(
             f"DAP: {dap_rounded:.1f} kg/ha, MOP: {mop_rounded:.1f} kg/ha."
         )
 
-    # Surplus checks using dynamic surplus multiplier
+    # Surplus check
     if current_n > opt_n * surplus_mult and opt_n > 0:
         if crop_category == "Pulses":
             recommendations.append(
@@ -218,7 +217,7 @@ def calculate_fertilizer_guidance(
             "avoid potash applications to prevent cation antagonism with magnesium uptake."
         )
 
-    # Dynamic application split guidance tailored to prescribed fertilizers
+    # Application split guidance
     if urea_rounded == 0.0 and dap_rounded == 0.0 and mop_rounded == 0.0:
         schedule = [
             "Soil nutrient reserves are sufficient. No chemical fertilizer application required for basal or top-dressing."

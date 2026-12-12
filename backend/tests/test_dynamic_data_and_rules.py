@@ -1,6 +1,5 @@
 """
-Comprehensive tests verifying dynamic data loading, elimination of hardcoded static data,
-and verification of bug fixes across AgriSathi modules.
+Tests for data-driven rules, scenarios and thresholds, plus regression checks.
 """
 
 import pytest
@@ -51,12 +50,12 @@ def test_farm_scenarios_load_from_store():
 
 
 def test_dynamic_rules_custom_threshold_modification():
-    """Verify that updating agronomic rules changes the advisory behavior dynamically."""
+    """Updating agronomic rules changes advisory output."""
     rules = get_agronomic_rules()
     orig_bag_weight = rules["fertilizer_conversions"].get("commercial_bag_weight_kg", 50.0)
 
     try:
-        # Dynamically change bag weight to 25 kg
+        # Change bag weight to 25 kg
         rules["fertilizer_conversions"]["commercial_bag_weight_kg"] = 25.0
         conversions = get_fertilizer_conversions()
         assert conversions["commercial_bag_weight_kg"] == 25.0
@@ -142,12 +141,12 @@ def test_whatif_categorical_switch_cleanly():
 
 
 def test_dynamic_environmental_risk_rules():
-    """Verify that environmental risk assessment dynamically utilizes thresholds from rules."""
+    """Risk assessment reads its thresholds from the rules."""
     rules = get_agronomic_rules()
     orig_pest_sev = rules["environmental_risk_rules"]["pest"]["severe_pest_index"]
 
     try:
-        # Dynamically lower severe pest index threshold to 15%
+        # Lower the severe pest index threshold to 15%
         rules["environmental_risk_rules"]["pest"]["severe_pest_index"] = 15.0
         r_rules = get_risk_rules()
         assert r_rules["pest"]["severe_pest_index"] == 15.0
@@ -202,7 +201,7 @@ def test_whatif_categorical_human_readable_labels():
 
 
 def test_whatif_empty_string_ignored():
-    """Verify What-If gracefully ignores empty string adjustments without parameter corruption."""
+    """What-If ignores empty-string adjustments."""
     base_data = get_scenario_parameters_map()["rice"]
     orig_temp = base_data.get("temperature", 21.0)
     res = simulate_what_if(base_data, {"temperature": ""})
@@ -227,7 +226,7 @@ def test_scenario_key_validation():
 
 
 def test_scenario_save_and_deletion():
-    """Verify dynamic scenario creation and deletion in the repository."""
+    """Scenario create, read and delete."""
     test_key = "temp_test_scenario"
     test_data = {
         "key": test_key,
@@ -254,7 +253,7 @@ def test_scenario_save_and_deletion():
 
 
 def test_waterfall_dynamic_fallback():
-    """Verify SHAP waterfall graceful fallback generates dynamic steps from feature definitions."""
+    """SHAP waterfall fallback builds steps from feature definitions."""
     import pandas as pd
     res = generate_shap_waterfall(None, pd.DataFrame(), "rice", top_k=4)
     assert res["base_value"] > 0

@@ -59,7 +59,7 @@ def test_fertilizer_conversions():
     assert FERTILIZER_CONVERSIONS["mop_k_fraction"] == 0.60
 
 
-def test_dynamic_rules_loading():
+def test_rules_loading():
     from agrisathi.advisory.profiles import (
         get_agronomic_rules,
         get_soil_thresholds,

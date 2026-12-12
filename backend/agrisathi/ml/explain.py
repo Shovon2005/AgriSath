@@ -157,7 +157,7 @@ def explain_local_prediction(
 
 
 def get_global_importances(pipeline, top_k: int = 5) -> List[Dict[str, Any]]:
-    """Fallback using global Random Forest feature importances with robust error trapping."""
+    """Fallback waterfall built from the model's global feature importances."""
     try:
         rf_model = getattr(pipeline, "named_steps", {}).get("model") if pipeline else None
         preprocessor = getattr(pipeline, "named_steps", {}).get("preprocessor") if pipeline else None
@@ -382,7 +382,7 @@ def generate_shap_waterfall(
 
     except Exception as e:
         logger.warning("SHAP Waterfall computation fallback: %s", e)
-        # Dynamic fallback using actual model feature importances
+        # Fall back to the model's feature importances
         global_imps = get_global_importances(pipeline, top_k=top_k)
         classes_count = 22
         try:

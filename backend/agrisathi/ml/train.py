@@ -1,7 +1,7 @@
 """
 Training script for AgriSathi crop recommendation model.
 Delegates to the multi-model benchmark in agrisathi.ml.modules.crop while
-preserving the backward-compatible train_and_evaluate() interface.
+keeping the train_and_evaluate() entry point.
 """
 
 from agrisathi.ml.modules.crop import train_and_benchmark_crop

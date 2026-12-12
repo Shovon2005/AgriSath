@@ -1,6 +1,6 @@
 """
 Configuration management for AgriSathi.
-Resolves paths dynamically relative to project root.
+Filesystem paths and service URLs, resolved relative to the backend directory.
 """
 
 import os

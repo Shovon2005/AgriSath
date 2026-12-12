@@ -59,7 +59,7 @@ def test_validator_with_extended_parameters(valid_farm_payload):
 
 
 def test_validator_extended_fallbacks(valid_farm_payload):
-    # Payload without any extended fields should fallback gracefully
+    # Payload without any extended fields should fall back to defaults
     sanitized = validate_farm_input(valid_farm_payload)
     assert sanitized["farm_area"] == 1.0
     assert sanitized["farm_area_ha"] == 1.0

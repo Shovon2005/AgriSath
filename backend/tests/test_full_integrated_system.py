@@ -1,13 +1,4 @@
-"""
-End-to-End Integrated System Verification Tests for AgriSathi.
-Tests the unified decision support pipeline across all 6 core modules:
-1. Soil Fertility & Health Assessment (with EC, OC, Fertility Class, Suggestions)
-2. Crop Recommendation & Top-3 Suitability Comparison Matrix
-3. Smart Irrigation (ETc, Water Volume in Litres/m3, Timing, Rain Suppression)
-4. AI Fertilizer Prescription (kg/ha, 50kg bags, DAP/SSP, Organics, 3-split schedule)
-5. Explainable AI (SHAP Waterfall, Contributions, Narrative, What-If Simulator)
-6. Integrated Dashboard, Weather API, SQLite History, and PDF Report Export
-"""
+"""End-to-end tests for the decision pipeline: API, advisory modules, history and PDF export."""
 
 import pytest
 from agrisathi.core.validator import validate_farm_input
@@ -20,7 +11,7 @@ from agrisathi.advisory.fertilizer import calculate_fertilizer_guidance
 
 
 def test_full_pipeline_api_predict_flow(client, valid_farm_payload):
-    """Verify that posting farm inputs to /api/v1/predict returns every advisory module."""
+    """Posting farm inputs to /api/v1/predict returns every advisory module."""
     payload = dict(valid_farm_payload)
     payload.update({
         "electrical_conductivity": 0.65,
@@ -67,7 +58,7 @@ def test_full_pipeline_api_predict_flow(client, valid_farm_payload):
 
 
 def test_whatif_api_simulation_flow(client, valid_farm_payload):
-    """Verify that /api/v1/what-if correctly computes simulated crop and probability shifts."""
+    """/api/v1/what-if correctly computes simulated crop and probability shifts."""
     baseline = dict(valid_farm_payload)
     adjustments = {
         "rainfall": 280.0,  # High rain shift towards rice
@@ -90,7 +81,7 @@ def test_whatif_api_simulation_flow(client, valid_farm_payload):
 
 
 def test_weather_api_geocoding_and_data(client, open_meteo):
-    """Verify that /api/v1/weather responds with temperature, humidity, and rainfall."""
+    """/api/v1/weather responds with temperature, humidity, and rainfall."""
     res = client.get("/api/v1/weather?location=Kolkata")
     assert res.status_code == 200
     data = res.get_json()
@@ -103,7 +94,7 @@ def test_weather_api_geocoding_and_data(client, open_meteo):
 
 
 def test_history_api_flow(client, valid_farm_payload):
-    """Verify that historical records can be listed and retrieved individually."""
+    """historical records can be listed and retrieved individually."""
     payload = dict(valid_farm_payload)
     payload["location"] = "Amritsar, Punjab"
     assert client.post("/api/v1/predict", json=payload).status_code == 200
@@ -123,7 +114,7 @@ def test_history_api_flow(client, valid_farm_payload):
 
 
 def test_pdf_report_export_complete_data(valid_farm_payload):
-    """Verify that PDF generation produces a valid, rich PDF byte stream with all modules."""
+    """PDF generation produces a valid, rich PDF byte stream with all modules."""
     farm_data = dict(valid_farm_payload)
     farm_data.update({
         "electrical_conductivity": 0.8,
@@ -156,7 +147,7 @@ def test_pdf_report_export_complete_data(valid_farm_payload):
 
 
 def test_irrigation_rainfall_suppression_logic():
-    """Verify that forecasted rainfall suppresses or reduces irrigation urgency."""
+    """forecasted rainfall suppresses or reduces irrigation urgency."""
     dry_payload = {
         "crop_name": "rice",
         "soil_type": "Loamy",
@@ -176,7 +167,7 @@ def test_irrigation_rainfall_suppression_logic():
 
 
 def test_fertilizer_farm_area_scaling():
-    """Verify that fertilizer quantities scale proportionally with farm area."""
+    """fertilizer quantities scale proportionally with farm area."""
     payload_1ha = {
         "N": 40.0,
         "P": 20.0,
@@ -204,7 +195,7 @@ def test_fertilizer_farm_area_scaling():
 
 
 def test_run_full_pipeline_orchestration(valid_farm_payload):
-    """Verify that run_full_pipeline returns sanitized inputs, prediction, and full advisory in one call."""
+    """run_full_pipeline returns sanitized inputs, prediction, and full advisory in one call."""
     sanitized, prediction, advisory = run_full_pipeline(valid_farm_payload)
     assert sanitized["N"] == valid_farm_payload["N"]
     assert "recommended_crop" in prediction

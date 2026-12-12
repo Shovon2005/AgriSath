@@ -100,7 +100,7 @@ def save_farm_scenario(key: str, scenario_data: Dict[str, Any]) -> Dict[str, Any
 
 def delete_farm_scenario(key: str) -> bool:
     """
-    Dynamically remove a farm scenario from the persistent store.
+    Remove a farm scenario.
     Returns True if removed, False if scenario did not exist.
     """
     global _SCENARIOS_CACHE

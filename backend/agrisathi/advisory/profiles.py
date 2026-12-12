@@ -12,7 +12,7 @@ from agrisathi.config import Config
 from agrisathi.core.exceptions import AdvisoryCalculationError
 
 
-# Dynamic caches
+# Caches
 _RULES_CACHE: Optional[Dict[str, Any]] = None
 _PROFILES_CACHE: Optional[Dict[str, Any]] = None
 
@@ -58,7 +58,7 @@ def get_agronomic_rules() -> Dict[str, Any]:
 
 
 def update_agronomic_rules(new_rules: Dict[str, Any]) -> Dict[str, Any]:
-    """Dynamically update agronomic rules and persist to configuration JSON."""
+    """Merge `new_rules` into the rules and write them to disk."""
     global _RULES_CACHE
     current_rules = get_agronomic_rules()
     for section, values in new_rules.items():
@@ -134,7 +134,7 @@ def get_crop_profile(crop_name: Optional[str]) -> Dict[str, Any]:
 
 
 def update_crop_profile(crop_name: str, profile_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Dynamically update or add a crop agronomic profile in storage."""
+    """Add or replace a crop profile and write the profile file."""
     global _PROFILES_CACHE
     profiles = get_crop_profiles()
     key = crop_name.strip().lower()

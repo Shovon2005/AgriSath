@@ -118,7 +118,7 @@ def get_crop(crop_name: str):
 
 @api_bp.route("/crops/<crop_name>", methods=["POST", "PUT"])
 def update_crop(crop_name: str):
-    """Dynamically update or register a crop agronomic profile."""
+    """Create or replace a crop agronomic profile."""
     payload = request.get_json(silent=True)
     if not payload:
         return jsonify({"error": "Bad Request", "message": "Missing JSON body."}), 400
@@ -133,7 +133,7 @@ def update_crop(crop_name: str):
 
 @api_bp.route("/rules", methods=["GET"])
 def list_rules():
-    """Retrieve dynamic agronomic rules, conversion ratios, and thresholds."""
+    """Agronomic rules, conversion ratios and thresholds."""
     rules = get_agronomic_rules()
     return jsonify({
         "status": "success",
@@ -143,7 +143,7 @@ def list_rules():
 
 @api_bp.route("/rules", methods=["POST", "PUT"])
 def update_rules():
-    """Dynamically update agronomic rules and conversion factors."""
+    """Update agronomic rules and conversion factors."""
     payload = request.get_json(silent=True)
     if not payload or not isinstance(payload, dict):
         return jsonify({"error": "Bad Request", "message": "Missing or invalid JSON body."}), 400
@@ -151,25 +151,25 @@ def update_rules():
     updated = update_agronomic_rules(payload)
     return jsonify({
         "status": "success",
-        "message": "Dynamic agronomic rules updated successfully.",
+        "message": "Agronomic rules updated.",
         "rules": updated,
     }), 200
 
 
 @api_bp.route("/rules/reload", methods=["POST"])
 def reload_rules():
-    """Reload dynamic agronomic rules from configuration storage."""
+    """Reload agronomic rules from disk."""
     rules = reload_agronomic_rules()
     return jsonify({
         "status": "success",
-        "message": "Dynamic agronomic rules reloaded successfully.",
+        "message": "Agronomic rules reloaded.",
         "rules": rules,
     }), 200
 
 
 @api_bp.route("/scenarios", methods=["GET"])
 def list_scenarios():
-    """List all dynamic farm scenarios and simulation presets."""
+    """List saved farm scenarios."""
     scenarios = get_farm_scenarios()
     return jsonify({
         "status": "success",
@@ -195,7 +195,7 @@ def get_scenario(key: str):
 
 @api_bp.route("/scenarios", methods=["POST"])
 def add_or_update_scenario():
-    """Dynamically save a new or modified farm scenario preset."""
+    """Create or replace a farm scenario."""
     payload = request.get_json(silent=True)
     if not payload or not isinstance(payload, dict) or "key" not in payload:
         return jsonify({"error": "Bad Request", "message": "Missing 'key' or payload."}), 400
@@ -216,7 +216,7 @@ def add_or_update_scenario():
 
 @api_bp.route("/scenarios/<key>", methods=["DELETE"])
 def remove_scenario(key: str):
-    """Dynamically remove a farm scenario."""
+    """Delete a farm scenario."""
     deleted = delete_farm_scenario(key)
     if not deleted:
         return jsonify({

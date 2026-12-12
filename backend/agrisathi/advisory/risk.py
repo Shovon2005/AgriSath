@@ -1,7 +1,7 @@
 """
 Multi-Hazard Environmental Risk Assessment Engine.
 Monitors frost risk, pest pressure, heat/drought stress, fungal susceptibility, and urban interface factors
-using dynamic agronomic risk thresholds.
+using the risk thresholds in the agronomic rules.
 """
 
 from typing import Dict, Any, List
@@ -17,7 +17,6 @@ def assess_environmental_risks(
     """
     Evaluates biological, meteorological, and environmental hazards threatening crop production.
     Accepts crop_name (str) and/or crop_profile (dict or str).
-    Uses dynamic agronomic risk thresholds.
     """
     farm_data = farm_data or {}
     crop_name, crop_profile = resolve_crop_profile(crop_name, crop_profile, default_crop="rice")

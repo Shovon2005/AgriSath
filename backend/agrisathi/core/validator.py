@@ -37,7 +37,7 @@ def _parse_bounded_float(
     max_val: float = float("inf"),
     ndigits: int = 2,
 ) -> float:
-    """Safely parse float within bounds, respecting 0.0 and falling back to default."""
+    """Parse a float within bounds; 0.0 is valid, anything unparseable or out of range returns `default`."""
     f = safe_float(val, default)
     if f < min_val or f > max_val:
         return default

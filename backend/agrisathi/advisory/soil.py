@@ -1,7 +1,7 @@
 """
 Soil Health Assessment Engine.
 Analyzes soil reaction (pH), organic matter, texture, and nutrient retention
-using dynamic agronomic thresholds.
+using the thresholds in the agronomic rules.
 """
 
 from typing import Dict, Any, List, Optional
@@ -72,10 +72,9 @@ def assess_soil_health(
     crop_profile: Dict[str, Any] = None,
 ) -> Dict[str, Any]:
     """
-    Comprehensive agronomic soil health assessment.
+    Assess soil health.
     Returns status, numerical soil health score (0-100), issues list, and recommendations.
     Accepts crop_name (str) and/or crop_profile (dict or str).
-    Uses dynamic agronomic thresholds and parameters.
     """
     farm_data = farm_data or {}
     crop_name, crop_profile = resolve_crop_profile(crop_name, crop_profile, default_crop=None)
@@ -113,7 +112,7 @@ def assess_soil_health(
     excesses: List[str] = []
     score = 100
 
-    # Dynamic Threshold Values
+    # Thresholds
     ph_strong_acid = th_ph.get("strongly_acidic", 5.0)
     ph_slight_acid = th_ph.get("slightly_acidic", 6.0)
     ph_opt_max = th_ph.get("optimal_max", 7.5)
