@@ -61,3 +61,6 @@ frontend/out/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Runtime user data
+backend/data/farm_scenarios.json

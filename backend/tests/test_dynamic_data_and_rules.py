@@ -40,7 +40,7 @@ def test_agronomic_rules_file_exists_and_valid():
     assert "irrigation_rules" in data
 
 
-def test_farm_scenarios_file_exists_and_valid():
+def test_farm_scenarios_load_from_store():
     assert Config.SCENARIOS_PATH.exists()
     scenarios = get_farm_scenarios()
     assert len(scenarios) >= 4
@@ -231,7 +231,7 @@ def test_scenario_save_and_deletion():
     test_key = "temp_test_scenario"
     test_data = {
         "key": test_key,
-        "title": "🌾 Temporary Scenario",
+        "title": "Temporary Scenario",
         "category": "Testing",
         "parameters": {"N": 90, "P": 40, "K": 40, "ph": 6.5, "soil_type": "Loamy"}
     }
@@ -241,7 +241,7 @@ def test_scenario_save_and_deletion():
     # Confirm it's retrievable
     retrieved = get_farm_scenario(test_key)
     assert retrieved is not None
-    assert retrieved["title"] == "🌾 Temporary Scenario"
+    assert retrieved["title"] == "Temporary Scenario"
 
     # Delete scenario
     deleted = delete_farm_scenario(test_key)
@@ -265,3 +265,11 @@ def test_waterfall_dynamic_fallback():
     assert "Nitrogen" in step_features
     assert "Phosphorus" in step_features
     assert "<svg" in res["svg_plot"]
+
+
+def test_scenarios_empty_when_store_missing(scenario_store):
+    from agrisathi.data.scenarios import reload_farm_scenarios
+
+    scenario_store.unlink()
+    assert reload_farm_scenarios() == {}
+    assert get_farm_scenario("rice") is None

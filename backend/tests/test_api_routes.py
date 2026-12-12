@@ -166,35 +166,24 @@ def test_api_single_scenario(client):
 
 
 def test_api_create_scenario(client):
-    from agrisathi.data.scenarios import reload_farm_scenarios
-    from agrisathi.config import Config
+    custom_sc = {
+        "key": "test_wheat",
+        "title": "Test Wheat Scenario",
+        "category": "Cereals",
+        "parameters": {
+            "N": 80, "P": 40, "K": 40, "temperature": 20.0, "humidity": 60.0,
+            "ph": 6.8, "rainfall": 80.0, "soil_type": "Loamy",
+        },
+    }
+    res = client.post("/api/v1/scenarios", json=custom_sc)
+    assert res.status_code == 201
+    assert res.get_json()["status"] == "success"
+    assert client.get("/api/v1/scenarios/test_wheat").status_code == 200
 
-    orig_text = Config.SCENARIOS_PATH.read_text(encoding="utf-8")
-    try:
-        custom_sc = {
-            "key": "test_wheat",
-            "title": "🌾 Test Wheat Scenario",
-            "category": "Cereals",
-            "parameters": {
-                "N": 80, "P": 40, "K": 40, "temperature": 20.0, "humidity": 60.0,
-                "ph": 6.8, "rainfall": 80.0, "soil_type": "Loamy",
-            }
-        }
-        res = client.post("/api/v1/scenarios", json=custom_sc)
-        assert res.status_code == 201
-        assert res.get_json()["status"] == "success"
-
-        # Verify deletion
-        res_del = client.delete("/api/v1/scenarios/test_wheat")
-        assert res_del.status_code == 200
-        assert "deleted" in res_del.get_json()["message"]
-
-        # Confirm 404 after deletion
-        res_after = client.get("/api/v1/scenarios/test_wheat")
-        assert res_after.status_code == 404
-    finally:
-        Config.SCENARIOS_PATH.write_text(orig_text, encoding="utf-8")
-        reload_farm_scenarios()
+    res_del = client.delete("/api/v1/scenarios/test_wheat")
+    assert res_del.status_code == 200
+    assert "deleted" in res_del.get_json()["message"]
+    assert client.get("/api/v1/scenarios/test_wheat").status_code == 404
 
 
 def test_api_scenario_validation_errors(client):

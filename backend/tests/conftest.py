@@ -6,6 +6,9 @@ import io
 import json
 import urllib.error
 
+import shutil
+from pathlib import Path
+
 import pytest
 from agrisathi.web.app import create_app
 
@@ -117,3 +120,21 @@ def open_meteo_down(monkeypatch):
         raise urllib.error.URLError("offline")
 
     monkeypatch.setattr("agrisathi.utils.weather.urllib.request.urlopen", failing_urlopen)
+
+
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def scenario_store(tmp_path, monkeypatch):
+    """Point the scenario store at a temp copy of the test farm presets."""
+    from agrisathi.config import Config
+    from agrisathi.data.scenarios import reload_farm_scenarios
+
+    path = tmp_path / "farm_scenarios.json"
+    shutil.copy(FIXTURES_DIR / "farm_scenarios.json", path)
+    monkeypatch.setattr(Config, "SCENARIOS_PATH", path)
+    reload_farm_scenarios()
+    yield path
+    monkeypatch.undo()
+    reload_farm_scenarios()
