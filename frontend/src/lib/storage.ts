@@ -1,54 +1,69 @@
-import { PredictResponse } from '@/types/api';
-import { FarmInputs } from '@/types/schemas';
+import type { PredictResponse } from '@/types/api';
+import type { FarmInputs } from '@/types/schemas';
 
-const KEY_LATEST_PREDICTION = 'agrisathi_latest_prediction';
-const KEY_LATEST_INPUTS = 'agrisathi_latest_inputs';
-const KEY_RESTORE_INPUTS = 'agrisathi_restore_inputs';
+/** Versioned keys: bump the suffix when the stored shape changes. */
+const KEYS = {
+  result: 'agrisathi:v2:result',
+  inputs: 'agrisathi:v2:inputs',
+  draft: 'agrisathi:v2:draft',
+  restore: 'agrisathi:v2:restore',
+} as const;
 
-export function saveLatestPrediction(response: PredictResponse, inputs: Record<string, any>): void {
-  if (typeof window === 'undefined') return;
+function read<T>(storage: Storage | undefined, key: string): T | null {
   try {
-    sessionStorage.setItem(KEY_LATEST_PREDICTION, JSON.stringify(response));
-    sessionStorage.setItem(KEY_LATEST_INPUTS, JSON.stringify(inputs));
-  } catch (e) {
-    console.warn('Could not persist prediction to sessionStorage:', e);
-  }
-}
-
-export function loadLatestPrediction(): {
-  prediction: PredictResponse | null;
-  inputs: Record<string, any>;
-} {
-  if (typeof window === 'undefined') return { prediction: null, inputs: {} };
-  try {
-    const rawPred = sessionStorage.getItem(KEY_LATEST_PREDICTION);
-    const rawInputs = sessionStorage.getItem(KEY_LATEST_INPUTS);
-    return {
-      prediction: rawPred ? (JSON.parse(rawPred) as PredictResponse) : null,
-      inputs: rawInputs ? (JSON.parse(rawInputs) as Record<string, any>) : {},
-    };
-  } catch {
-    return { prediction: null, inputs: {} };
-  }
-}
-
-export function saveRestoreInputs(inputs: Partial<FarmInputs> | Record<string, any>): void {
-  if (typeof window === 'undefined') return;
-  try {
-    sessionStorage.setItem(KEY_RESTORE_INPUTS, JSON.stringify(inputs));
-  } catch (e) {
-    console.warn('Could not save restore inputs:', e);
-  }
-}
-
-export function consumeRestoreInputs(): Partial<FarmInputs> | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = sessionStorage.getItem(KEY_RESTORE_INPUTS);
-    if (!raw) return null;
-    sessionStorage.removeItem(KEY_RESTORE_INPUTS);
-    return JSON.parse(raw) as Partial<FarmInputs>;
+    const raw = storage?.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null;
   }
 }
+
+function write(storage: Storage | undefined, key: string, value: unknown): void {
+  try {
+    storage?.setItem(key, JSON.stringify(value));
+  } catch {
+    /* quota exceeded or blocked — non-fatal */
+  }
+}
+
+const session = () => (typeof window === 'undefined' ? undefined : window.sessionStorage);
+const local = () => (typeof window === 'undefined' ? undefined : window.localStorage);
+
+export const store = {
+  saveResult(response: PredictResponse, inputs: Partial<FarmInputs>) {
+    write(session(), KEYS.result, response);
+    write(session(), KEYS.inputs, inputs);
+  },
+  loadResult(): { response: PredictResponse | null; inputs: Partial<FarmInputs> } {
+    return {
+      response: read<PredictResponse>(session(), KEYS.result),
+      inputs: read<Partial<FarmInputs>>(session(), KEYS.inputs) ?? {},
+    };
+  },
+  saveDraft(inputs: Partial<FarmInputs>) {
+    write(local(), KEYS.draft, inputs);
+  },
+  loadDraft(): Partial<FarmInputs> | null {
+    return read<Partial<FarmInputs>>(local(), KEYS.draft);
+  },
+  clearDraft() {
+    try {
+      local()?.removeItem(KEYS.draft);
+    } catch {
+      /* ignore */
+    }
+  },
+  /** One-shot hand-off from History/Crops into the Studio. */
+  queueRestore(inputs: Partial<FarmInputs>) {
+    write(session(), KEYS.restore, inputs);
+  },
+  consumeRestore(): Partial<FarmInputs> | null {
+    const v = read<Partial<FarmInputs>>(session(), KEYS.restore);
+    try {
+      session()?.removeItem(KEYS.restore);
+    } catch {
+      /* ignore */
+    }
+    return v;
+  },
+};
