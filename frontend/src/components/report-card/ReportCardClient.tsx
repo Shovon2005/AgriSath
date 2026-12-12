@@ -58,7 +58,7 @@ export function ReportCardClient() {
         }
       />
 
-      <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <Card className="no-print self-start">
           <CardHeader><CardTitle>Cover details</CardTitle></CardHeader>
           <CardBody className="space-y-4">
@@ -72,7 +72,7 @@ export function ReportCardClient() {
           </CardBody>
         </Card>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {snap.loading && <SkeletonCard lines={6} />}
           {snap.error && <EmptyState title="Snapshot unavailable" description={snap.error.message} />}
           {s && (
@@ -95,7 +95,7 @@ export function ReportCardClient() {
                 <Card>
                   <CardHeader><CardTitle>Measured results (held-out test split)</CardTitle></CardHeader>
                   <CardBody>
-                    <table className="w-full text-sm">
+                    <div className="overflow-x-auto"><table className="w-full text-sm">
                       <caption className="sr-only">Per-module headline results</caption>
                       <thead><tr className="border-b border-line text-left text-xs uppercase tracking-wider text-muted"><th className="py-2">Module</th><th>Model</th><th className="text-right">Score</th><th className="text-right">CV</th><th className="text-right">Baseline</th></tr></thead>
                       <tbody className="divide-y divide-line">
@@ -114,7 +114,7 @@ export function ReportCardClient() {
                           );
                         })}
                       </tbody>
-                    </table>
+                    </table></div>
                   </CardBody>
                 </Card>
               )}

@@ -89,9 +89,9 @@ export function StudioClient() {
         description="Twenty-two inputs, four advisors. Your draft is saved in this browser as you type."
         className="mb-10"
       />
-      <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <form
-          className="space-y-8"
+          className="min-w-0 space-y-8"
           onSubmit={(e) => {
             e.preventDefault();
             submit();

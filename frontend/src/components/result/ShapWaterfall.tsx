@@ -11,7 +11,7 @@ export function ShapWaterfall({ w }: { w: Waterfall }) {
   return (
     <figure aria-label="SHAP waterfall chart" className="space-y-3">
       <ol className="space-y-2">
-        <li className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3 text-[13px]">
+        <li className="grid grid-cols-[7rem_1fr_3.5rem] sm:grid-cols-[10rem_1fr_4rem] items-center gap-3 text-[13px]">
           <span className="text-muted">Base rate</span>
           <span className="relative h-6 rounded-sm bg-sunken">
             <span className="absolute inset-y-0 left-0 rounded-sm bg-muted/40" style={{ width: x(w.base_value) }} />
@@ -22,7 +22,7 @@ export function ShapWaterfall({ w }: { w: Waterfall }) {
           const lo = Math.min(s.start, s.end);
           const hi = Math.max(s.start, s.end);
           return (
-            <li key={s.feature} className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3 text-[13px]">
+            <li key={s.feature} className="grid grid-cols-[7rem_1fr_3.5rem] sm:grid-cols-[10rem_1fr_4rem] items-center gap-3 text-[13px]">
               <span className="truncate" title={s.feature}>{s.feature}</span>
               <span className="relative h-6 rounded-sm bg-sunken">
                 <span
@@ -34,7 +34,7 @@ export function ShapWaterfall({ w }: { w: Waterfall }) {
             </li>
           );
         })}
-        <li className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3 border-t border-line pt-2 text-[13px] font-medium">
+        <li className="grid grid-cols-[7rem_1fr_3.5rem] sm:grid-cols-[10rem_1fr_4rem] items-center gap-3 border-t border-line pt-2 text-[13px] font-medium">
           <span>Final probability</span>
           <span className="relative h-6 rounded-sm bg-sunken">
             <span className="absolute inset-y-0 left-0 rounded-sm bg-ink/80" style={{ width: x(w.final_value) }} />

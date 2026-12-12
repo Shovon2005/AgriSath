@@ -36,7 +36,7 @@ export function ExplainShowcase() {
             </div>
             <ul className="space-y-3">
               {EXAMPLE.map((e) => (
-                <li key={e.f} className="grid grid-cols-[9.5rem_1fr_3rem] items-center gap-3 text-[13px]">
+                <li key={e.f} className="grid grid-cols-[7rem_1fr_3rem] sm:grid-cols-[9.5rem_1fr_3rem] items-center gap-3 text-[13px]">
                   <span className="truncate text-muted">{e.f}</span>
                   <span className="relative h-5">
                     <span className="absolute inset-y-0 left-1/2 w-px bg-line" />

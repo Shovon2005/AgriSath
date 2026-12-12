@@ -48,7 +48,7 @@ export function Leaderboard({ module, rows, selected }: { module: ModuleKey; row
           const v = score(r);
           const width = Math.max(1.5, ((v - Math.min(lo, 0)) / (hi - Math.min(lo, 0))) * 100);
           return (
-            <li key={String(r.model_name)} className="grid grid-cols-[11rem_1fr_4.5rem] items-center gap-3 text-[13px]">
+            <li key={String(r.model_name)} className="grid grid-cols-[7.5rem_1fr_4rem] sm:grid-cols-[11rem_1fr_4.5rem] items-center gap-3 text-[13px]">
               <span className="truncate">{String(r.model_name)}</span>
               <span className="h-3.5 overflow-hidden rounded-full bg-sunken">
                 <span className={cn('block h-full rounded-full', r.is_baseline ? 'bg-muted/50' : r.model_name === selected ? 'bg-leaf' : 'bg-leaf/45')} style={{ width: `${width}%` }} />

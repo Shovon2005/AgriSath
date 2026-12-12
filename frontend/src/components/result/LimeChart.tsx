@@ -14,7 +14,7 @@ export function LimeChart({ lime }: { lime: LimeExplanation }) {
       </div>
       <ul className="space-y-2">
         {lime.contributions.map((c) => (
-          <li key={c.raw_name} className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3 text-[13px]">
+          <li key={c.raw_name} className="grid grid-cols-[7rem_1fr_3.5rem] sm:grid-cols-[10rem_1fr_4rem] items-center gap-3 text-[13px]">
             <span className="truncate" title={c.rule ?? c.feature}>{c.feature}</span>
             <span className="relative h-5">
               <span className="absolute inset-y-0 left-1/2 w-px bg-line" />
