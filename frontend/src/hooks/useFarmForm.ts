@@ -36,7 +36,7 @@ function reducer(state: State, action: Action): State {
 
 /** Form state for the Studio: persisted draft, dirty tracking, validation and derived indices. */
 export function useFarmForm() {
-  const [state, dispatch] = useReducer(reducer, { values: initialValues(), touched: new Set(), dirty: false, hydrated: false });
+  const [state, dispatch] = useReducer(reducer, { values: initialValues(), touched: new Set<keyof FarmInputs>(), dirty: false, hydrated: false } as State);
 
   // Hydrate once on mount: restore hand-off > saved draft > baseline.
   const done = useRef(false);
