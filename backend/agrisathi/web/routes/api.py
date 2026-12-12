@@ -436,6 +436,25 @@ def get_history_item(record_id: int):
     }), 200
 
 
+@api_bp.route("/history/<int:record_id>", methods=["DELETE"])
+def delete_history_item(record_id: int):
+    """Delete one historical assessment."""
+    if not delete_prediction(record_id):
+        return jsonify({
+            "error": "Not Found",
+            "message": f"Historical assessment record #{record_id} not found.",
+        }), 404
+    return jsonify({"status": "success", "message": f"Record #{record_id} deleted."}), 200
+
+
+@api_bp.route("/history", methods=["DELETE"])
+def clear_history_items():
+    """Delete every historical assessment."""
+    if not clear_history():
+        return jsonify({"error": "Internal Error", "message": "Could not clear history."}), 500
+    return jsonify({"status": "success", "message": "History cleared."}), 200
+
+
 @api_bp.route("/experiments", methods=["GET"])
 def get_experiments_summary():
     """Return 4-module benchmarks, XAI stability/fidelity metrics, and environment metadata."""
