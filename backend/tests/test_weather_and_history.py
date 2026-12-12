@@ -94,27 +94,25 @@ def test_api_weather_and_history(client, valid_farm_payload):
     assert "history" in data_h
 
 
-def test_history_detail_view_and_pdf(client, valid_farm_payload):
+def test_history_detail_and_pdf_via_api(client, valid_farm_payload):
     clear_history()
-    # Create record via /predict
-    res_post = client.post("/predict", data=valid_farm_payload)
+    res_post = client.post("/api/v1/predict", json=valid_farm_payload)
     assert res_post.status_code == 200
 
     recent = get_recent_predictions(limit=1)
     assert len(recent) == 1
     rec_id = recent[0]["id"]
 
-    # View history detail page
-    res_detail = client.get(f"/history/{rec_id}")
-    assert res_detail.status_code == 200
-    html = res_detail.data.decode("utf-8")
-    assert f"Historical Assessment #{rec_id}" in html
-    assert "Module 1: Soil Fertility" in html
-    assert "Module 3: Smart Irrigation" in html
-    assert "Module 4: Fertilizer Plan" in html
+    detail = client.get(f"/api/v1/history/{rec_id}")
+    assert detail.status_code == 200
+    record = detail.get_json()["record"]
+    summary = record["advisory_summary"]
+    assert summary["soil_details"]["fertility_class"]
+    assert "irrigation_details" in summary
+    assert "fertilizer_details" in summary
 
-    # Download PDF directly via /history/<id>/pdf
-    res_pdf = client.get(f"/history/{rec_id}/pdf")
+    # A stored record's inputs can be replayed into the PDF endpoint.
+    res_pdf = client.post("/api/v1/report", json=record["inputs"])
     assert res_pdf.status_code == 200
     assert res_pdf.mimetype == "application/pdf"
     assert res_pdf.data.startswith(b"%PDF-")

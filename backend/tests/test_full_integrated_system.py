@@ -19,51 +19,44 @@ from agrisathi.advisory.irrigation import calculate_irrigation_advisory
 from agrisathi.advisory.fertilizer import calculate_fertilizer_guidance
 
 
-def test_full_pipeline_web_predict_flow(client, valid_farm_payload):
-    """Verify that posting farm inputs to /predict renders complete multi-module dashboard."""
+def test_full_pipeline_api_predict_flow(client, valid_farm_payload):
+    """Verify that posting farm inputs to /api/v1/predict returns every advisory module."""
     payload = dict(valid_farm_payload)
     payload.update({
-        "electrical_conductivity": "0.65",
-        "organic_carbon": "0.75",
-        "farm_area": "2.5",
+        "electrical_conductivity": 0.65,
+        "organic_carbon": 0.75,
+        "farm_area": 2.5,
         "farm_area_unit": "hectare",
         "location": "Ludhiana, Punjab",
         "season": "Kharif",
-        "expected_rainfall_24h": "5.0",
+        "expected_rainfall_24h": 5.0,
     })
 
-    response = client.post("/predict", data=payload, follow_redirects=True)
+    response = client.post("/api/v1/predict", json=payload)
     assert response.status_code == 200
-    html = response.data.decode("utf-8")
+    data = response.get_json()
+    assert data["status"] == "success"
+    advisory = data["advisory"]
 
     # Module 1: Soil Fertility & Health
-    assert "Soil Assessment" in html or "SOIL FERTILITY" in html
-    assert "Fertility" in html
-    assert any(fc in html for fc in ["Low", "Medium", "High"])
-    assert "0.65 dS/m" in html or "Electrical Conductivity" in html
-    assert "0.75 %" in html or "Organic Carbon" in html
+    assert advisory["soil"]["fertility_class"] in ("Low", "Medium", "High")
+    assert advisory["soil"]["electrical_conductivity"] == 0.65
 
     # Module 2: Crop Recommendation & Top-3 Comparison
-    assert "AI Recommendation" in html
-    assert "Top-3 Crop Recommendations & Suitability Comparison" in html
-    assert "Yield Potential" in html or "Suitability Score" in html
+    assert data["prediction"]["recommended_crop"]
+    assert len(advisory["crop_comparison"]["items"]) >= 3
 
     # Module 3: Smart Irrigation
-    assert "Smart Irrigation" in html or "IRRIGATION NEED" in html
-    assert "WATER VOLUME" in html or "Water Volume" in html
-    assert "Litres" in html or " L" in html
+    assert "water_quantity_litres" in advisory["irrigation"]
 
     # Module 4: Fertilizer Prescription & Organics
-    assert "Fertilizer Recommendation" in html or "Fertilizer" in html
-    assert "Urea" in html
-    assert "bags" in html
-    assert "Organic Alternatives:" in html or "Organic" in html
-    assert "Application Split Schedule:" in html
+    assert advisory["fertilizer"]["commercial_fertilizers"]["urea_kg_ha"] >= 0
+    assert advisory["fertilizer"]["organic_alternatives"]
+    assert advisory["fertilizer"]["application_schedule"]
 
     # Module 5: Explainable AI
-    assert "Explainable AI (SHAP Waterfall)" in html or "Why Was This Crop Recommended" in html
-    assert "svg" in html
-    assert "What-If Scenario Simulator" in html or "whatif" in html.lower()
+    assert data["prediction"]["important_features"]
+    assert data["prediction"]["waterfall"]["steps"]
 
     # Persistence verification
     recent = get_recent_predictions(limit=5)
@@ -109,33 +102,24 @@ def test_weather_api_geocoding_and_data(client):
     assert isinstance(w["temperature"], (int, float))
 
 
-def test_history_pages_flow(client, valid_farm_payload):
+def test_history_api_flow(client, valid_farm_payload):
     """Verify that historical records can be listed and retrieved individually."""
-    # Ensure at least one record exists
     payload = dict(valid_farm_payload)
     payload["location"] = "Amritsar, Punjab"
-    client.post("/predict", data=payload)
+    assert client.post("/api/v1/predict", json=payload).status_code == 200
 
-    # List view
-    res = client.get("/history")
-    assert res.status_code == 200
-    html = res.data.decode("utf-8")
-    assert "Historical Advisory Reports" in html or "Predictions Archive" in html
-
-    # API view
     res_api = client.get("/api/v1/history")
     assert res_api.status_code == 200
     data = res_api.get_json()
     assert data["status"] == "success"
-    assert isinstance(data["history"], list)
+    assert isinstance(data["history"], list) and data["history"]
 
-    if data["history"]:
-        first_id = data["history"][0]["id"]
-        detail_res = client.get(f"/history/{first_id}")
-        assert detail_res.status_code == 200
-        detail_html = detail_res.data.decode("utf-8")
-        assert f"Historical Assessment #{first_id}" in detail_html
-        assert "Module 1: Soil Fertility" in detail_html
+    first_id = data["history"][0]["id"]
+    detail = client.get(f"/api/v1/history/{first_id}")
+    assert detail.status_code == 200
+    record = detail.get_json()["record"]
+    assert record["id"] == first_id
+    assert "soil_details" in record["advisory_summary"]
 
 
 def test_pdf_report_export_complete_data(valid_farm_payload):
