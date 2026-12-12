@@ -213,3 +213,14 @@ Complete rebuild of the codebase: leaner backend (API-only, shims removed), a ne
 164. Update Makefile targets (`dev`, `test`, `verify-all`).
 165. Full verification: backend tests, frontend build, live smoke run.
 166. Final cleanup and summary commit.
+
+---
+
+## Completion notes
+
+All phases were executed and committed to `main`. Deviations from the plan as written:
+
+- **Charts**: implemented in CSS/SVG instead of a chart library; `recharts` was removed from dependencies.
+- **Phase 13**: the report card keeps its print stylesheet through the shared `no-print` utilities rather than a bespoke sheet.
+- **Phase 14**: accessibility was verified with a scripted DOM audit (labels, names, duplicate ids, heading order) and a manual contrast calculation; an external axe-core injection was not used.
+- Backend added `request_id` middleware, error envelope, `/meta`, `/history/stats` and history deletes with tests (182 passing). Frontend has 40 Vitest tests; lint, typecheck and production build are clean.
