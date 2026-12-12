@@ -59,14 +59,6 @@ class CropPredictor:
         from agrisathi.ml.explain import reset_explainer_cache
         reset_explainer_cache()
 
-    def reload(self, model_path: Path = None):
-        """Reload the model pipeline from disk."""
-        if model_path:
-            self.model_path = model_path
-        self._load_model()
-        from agrisathi.ml.explain import reset_explainer_cache
-        reset_explainer_cache()
-
     def _load_model(self):
         if not self.model_path.exists():
             raise ModelNotFoundError(
@@ -187,21 +179,6 @@ class CropPredictor:
         except Exception as e:
             logger.error("Inference failed: %s", e, exc_info=True)
             raise PredictionError(f"Prediction engine failed: {e}") from e
-
-    def predict_soil(self, sanitized_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Run Stage 3 Soil Assessment ML inference."""
-        from agrisathi.advisory.soil import predict_soil_ml_status
-        return predict_soil_ml_status(sanitized_data)
-
-    def predict_irrigation(self, sanitized_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Run Stage 4b Smart Irrigation ML inference."""
-        from agrisathi.advisory.irrigation import predict_irrigation_ml_need
-        return predict_irrigation_ml_need(sanitized_data)
-
-    def predict_fertilizer(self, sanitized_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Run Stage 4c Fertilizer Recommendation ML inference."""
-        from agrisathi.advisory.fertilizer import predict_fertilizer_ml_usage
-        return predict_fertilizer_ml_usage(sanitized_data)
 
 
 def get_predictor() -> CropPredictor:

@@ -3,14 +3,13 @@ Unit and integration tests for ML pipeline and training.
 """
 
 from agrisathi.config import Config
-from agrisathi.ml.dataset import load_dataset
-from agrisathi.ml.pipeline import build_pipeline
+from agrisathi.ml.dataset import load_module_dataset
 from agrisathi.ml.train import train_and_evaluate
 from agrisathi.core.schemas import FEATURE_NAMES
 
 
 def test_load_dataset():
-    X, y = load_dataset()
+    X, y = load_module_dataset("crop")
     assert len(X) == 2200
     assert len(y) == 2200
     assert list(X.columns) == FEATURE_NAMES
@@ -19,14 +18,6 @@ def test_load_dataset():
     assert isinstance(X["soil_type"].iloc[0], str)
     assert isinstance(X["growth_stage"].iloc[0], str)
     assert isinstance(X["water_source_type"].iloc[0], str)
-
-
-def test_pipeline_build_and_fit():
-    X, y = load_dataset()
-    pipeline = build_pipeline(n_estimators=10, random_state=42)
-    pipeline.fit(X.iloc[:100], y.iloc[:100])
-    preds = pipeline.predict(X.iloc[:5])
-    assert len(preds) == 5
 
 
 def test_artifacts_exist():
@@ -44,7 +35,7 @@ def test_train_and_evaluate_routine():
 
 def test_load_dataset_with_mixed_categoricals(tmp_path):
     """Ensure dataset loader normalizes string codes, floats, and lowercase names cleanly."""
-    X_orig, y_orig = load_dataset()
+    X_orig, y_orig = load_module_dataset("crop")
     sample_df = X_orig.iloc[:10].copy()
     sample_df["label"] = y_orig.iloc[:10].copy()
 
@@ -60,7 +51,7 @@ def test_load_dataset_with_mixed_categoricals(tmp_path):
     csv_file = tmp_path / "test_crop.csv"
     sample_df.to_csv(csv_file, index=False)
 
-    X_loaded, y_loaded = load_dataset(csv_file)
+    X_loaded, y_loaded = load_module_dataset("crop", csv_file)
     assert len(y_loaded) == len(X_loaded)
     assert X_loaded["soil_type"].iloc[0] == "Clay"
     assert X_loaded["soil_type"].iloc[1] == "Loamy"

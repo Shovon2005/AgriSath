@@ -19,11 +19,6 @@ logger = get_logger("agrisathi.xai.lime")
 _LIME_CACHE: Dict[str, Any] = {}
 
 
-def reset_lime_cache():
-    """Clear cached LIME explainers."""
-    _LIME_CACHE.clear()
-
-
 def _get_lime_explainer(
     pipeline: Any,
     module: str,

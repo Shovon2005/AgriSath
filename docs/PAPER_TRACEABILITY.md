@@ -14,7 +14,7 @@ to exact files, functions, datasets, and generated artifacts in **AgriSathi**.
 | **2. Preprocessing** | Data Preprocessing Layer | `backend/agrisathi/ml/preprocessing.py`, `backend/scripts/audit_data.py` | `PreprocessingReportContract` |
 | **3. Soil Assessment** | Soil Assessment Module | `backend/agrisathi/ml/modules/soil.py`, `backend/agrisathi/advisory/soil.py` | `SoilAssessmentContract` |
 | **4. ML Predictions** | Crop, Irrigation, Fertilizer Modules | `backend/agrisathi/ml/modules/crop.py`, `irrigation.py`, `fertilizer.py`, `backend/agrisathi/ml/predictor.py` | `CropRecommendationContract`, `IrrigationDecisionContract`, `FertilizerRecommendationContract` |
-| **5. Explainability** | SHAP + LIME + Stability | `backend/agrisathi/xai/shap_explainer.py`, `lime_explainer.py`, `stability.py`, `facade.py` | `ExplainabilityContract` |
+| **5. Explainability** | SHAP + LIME + Stability | `backend/agrisathi/xai/shap_explainer.py`, `lime_explainer.py` and `stability.py` | `ExplainabilityContract` |
 | **6. Decision Support** | Integrated Advisory & Conflict Flagging | `backend/agrisathi/advisory/engine.py`, `conflicts.py`, `frontend/src/components/result/`, `frontend/src/components/benchmarks/` | `DecisionSupportContract`, `ConflictFlag`, `WorkflowStageStatus` |
 
 ---

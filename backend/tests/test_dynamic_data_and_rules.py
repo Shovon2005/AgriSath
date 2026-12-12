@@ -18,7 +18,6 @@ from agrisathi.advisory.risk import assess_environmental_risks
 from agrisathi.advisory.comparison import build_crop_comparison_matrix
 from agrisathi.data.scenarios import (
     get_farm_scenarios,
-    get_scenario_parameters_map,
     get_farm_scenario,
     save_farm_scenario,
     delete_farm_scenario,
@@ -130,7 +129,7 @@ def test_comparison_matrix_empty_crops_safety():
 
 def test_whatif_categorical_switch_cleanly():
     """Verify What-If updates categorical variables and recalculates probability shifts."""
-    base_data = get_scenario_parameters_map()["rice"]
+    base_data = get_farm_scenario("rice")["parameters"]
     res = simulate_what_if(base_data, {"soil_type": "Sandy", "rainfall": 25.0})
     assert "baseline_crop" in res
     assert "simulated_crop" in res
@@ -191,7 +190,7 @@ def test_all_advisory_modules_null_safe():
 
 def test_whatif_categorical_human_readable_labels():
     """Verify What-If logs canonical human-readable labels instead of raw integer codes."""
-    base_data = get_scenario_parameters_map()["rice"]
+    base_data = get_farm_scenario("rice")["parameters"]
     res = simulate_what_if(base_data, {"soil_type": "Sandy"})
     assert "changes_applied" in res
     soil_ch = next(c for c in res["changes_applied"] if c["field"] == "soil_type")
@@ -202,7 +201,7 @@ def test_whatif_categorical_human_readable_labels():
 
 def test_whatif_empty_string_ignored():
     """What-If ignores empty-string adjustments."""
-    base_data = get_scenario_parameters_map()["rice"]
+    base_data = get_farm_scenario("rice")["parameters"]
     orig_temp = base_data.get("temperature", 21.0)
     res = simulate_what_if(base_data, {"temperature": ""})
     # Empty string should not change temperature or be added as change

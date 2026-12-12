@@ -40,15 +40,6 @@ def get_farm_scenarios() -> Dict[str, Any]:
     return _SCENARIOS_CACHE
 
 
-def get_scenario_parameters_map() -> Dict[str, Dict[str, Any]]:
-    """Retrieve mapping of scenario keys to raw parameter dictionaries."""
-    scenarios = get_farm_scenarios()
-    return {
-        key: sc.get("parameters", sc)
-        for key, sc in scenarios.items()
-    }
-
-
 def get_farm_scenario(key: str) -> Optional[Dict[str, Any]]:
     """Retrieve a single farm scenario by its key."""
     scenarios = get_farm_scenarios()

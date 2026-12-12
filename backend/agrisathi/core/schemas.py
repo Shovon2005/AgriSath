@@ -4,35 +4,7 @@ Domain schemas, feature definitions, and categorical mappings for AgriSathi.
 
 import math
 from dataclasses import dataclass
-from enum import Enum
 from typing import Dict, Any, List
-
-
-class SoilType(str, Enum):
-    CLAY = "Clay"
-    LOAMY = "Loamy"
-    SANDY = "Sandy"
-
-
-class GrowthStage(str, Enum):
-    SEEDLING = "Seedling"
-    VEGETATIVE = "Vegetative"
-    FLOWERING = "Flowering"
-    MATURITY = "Maturity"
-
-
-class WaterSourceType(str, Enum):
-    GROUNDWATER = "Groundwater"
-    RAINWATER = "Rainwater"
-    CANAL = "Canal"
-    RIVER = "River"
-
-
-class Season(str, Enum):
-    KHARIF = "Kharif"
-    RABI = "Rabi"
-    ZAID = "Zaid"
-    WHOLE_YEAR = "Whole Year"
 
 
 # Bidirectional mappings between UI strings and model integer encodings

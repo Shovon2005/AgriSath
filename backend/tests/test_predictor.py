@@ -48,15 +48,10 @@ def test_predict_float_and_lowercase_categoricals(valid_farm_payload):
     assert len(result["important_features"]) == 5
 
 
-def test_predictor_reset_and_reload():
+def test_predictor_reset():
     from agrisathi.ml import explain
     p1 = get_predictor()
     assert p1.pipeline is not None
-
-    # Test reload
-    p1.reload()
-    assert p1.pipeline is not None
-    assert explain._EXPLAINER_CACHE is None
 
     # Test reset_instance
     CropPredictor.reset_instance()

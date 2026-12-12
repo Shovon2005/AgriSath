@@ -94,17 +94,6 @@ def derive_irrigation_need_target(df: pd.DataFrame) -> pd.Series:
     return df["irrigation_frequency"].apply(_classify_freq)
 
 
-def load_dataset(csv_path: Path = None) -> Tuple[pd.DataFrame, pd.Series]:
-    """
-    Load crop dataset and normalize categorical columns into string labels.
-    Returns (X, y) for crop recommendation.
-    """
-    df = load_raw_dataframe(csv_path)
-    X = df[FEATURE_NAMES].copy()
-    y = df["label"].copy()
-    return X, y
-
-
 def load_module_dataset(
     module: str,
     csv_path: Path = None,
