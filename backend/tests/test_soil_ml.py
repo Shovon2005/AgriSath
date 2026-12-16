@@ -8,7 +8,7 @@ def test_soil_ml_benchmark_runs():
     pipeline, metrics, benchmark = train_and_benchmark_soil(save_artifacts=False)
     assert metrics["module"] == "soil_assessment"
     assert metrics["accuracy"] >= 0.85
-    assert len(benchmark) == 5
+    assert len(benchmark) == 8
     assert any(row["is_baseline"] for row in benchmark)
 
 

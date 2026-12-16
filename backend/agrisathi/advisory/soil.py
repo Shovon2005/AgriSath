@@ -11,7 +11,7 @@ from agrisathi.config import Config
 from agrisathi.contracts.module_contracts import SoilAssessmentContract
 from agrisathi.advisory.profiles import get_soil_properties, get_soil_thresholds, resolve_crop_profile
 from agrisathi.core.schemas import canonical_soil_type, safe_float as _safe_float
-from agrisathi.ml.dataset import SOIL_FEATURE_NAMES
+from agrisathi.ml.dataset import SOIL_FEATURE_NAMES, SOIL_SCORE_MAX, soil_score_to_status
 
 _SOIL_MODEL_CACHE = None
 
@@ -40,21 +40,26 @@ def predict_soil_ml_status(farm_data: Dict[str, Any]) -> Dict[str, Any]:
         "organic_matter": _safe_float(farm_data.get("organic_matter"), 3.5),
     }
     df = pd.DataFrame([row], columns=SOIL_FEATURE_NAMES)
-    pred = str(model.predict(df)[0])
-    conf: Optional[float] = None
-    if hasattr(model, "predict_proba"):
-        probs = model.predict_proba(df)[0]
-        conf = round(float(max(probs)), 4)
     model_step = model.named_steps.get("model") if hasattr(model, "named_steps") else model
+    if hasattr(model_step, "predict_proba"):  # legacy classifier artifact
+        pred = str(model.predict(df)[0])
+        probs = model.predict_proba(df)[0]
+        return {
+            "available": True,
+            "predicted_class": pred,
+            "confidence": round(float(max(probs)), 4),
+            "model_name": type(model_step).__name__,
+            "probabilities": {str(c): round(float(p), 4) for c, p in zip(model.classes_, probs)},
+        }
+    score = float(min(max(model.predict(df)[0], 0.0), SOIL_SCORE_MAX))
     return {
         "available": True,
-        "predicted_class": pred,
-        "confidence": conf,
+        "predicted_class": soil_score_to_status(score),
+        "predicted_score": round(score, 2),
+        "score_scale": [0, SOIL_SCORE_MAX],
+        "confidence": None,
         "model_name": type(model_step).__name__,
-        "probabilities": {
-            str(c): round(float(p), 4)
-            for c, p in zip(model.classes_, model.predict_proba(df)[0])
-        } if hasattr(model, "predict_proba") else {},
+        "probabilities": {},
     }
 
 

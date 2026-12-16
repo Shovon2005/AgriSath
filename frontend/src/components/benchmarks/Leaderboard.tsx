@@ -29,9 +29,12 @@ export function Leaderboard({ module, rows, selected }: { module: ModuleKey; row
     { key: 'cv', header: reg ? 'CV R²' : 'CV accuracy', align: 'right', sortValue: score, render: (r) => fmt(score(r)) },
     ...(reg
       ? [
-          { key: 'mae', header: 'Test MAE', align: 'right' as const, sortValue: (r: Bench) => Number(r.test_mae), render: (r: Bench) => formatNumber(Number(r.test_mae), 1) },
-          { key: 'rmse', header: 'Test RMSE', align: 'right' as const, hideOnMobile: true, sortValue: (r: Bench) => Number(r.test_rmse), render: (r: Bench) => formatNumber(Number(r.test_rmse), 1) },
+          { key: 'mae', header: 'Test MAE', align: 'right' as const, sortValue: (r: Bench) => Number(r.test_mae), render: (r: Bench) => formatNumber(Number(r.test_mae), MODULE_META[module].digits) },
+          { key: 'rmse', header: 'Test RMSE', align: 'right' as const, hideOnMobile: true, sortValue: (r: Bench) => Number(r.test_rmse), render: (r: Bench) => formatNumber(Number(r.test_rmse), MODULE_META[module].digits) },
           { key: 'r2', header: 'Test R²', align: 'right' as const, sortValue: (r: Bench) => Number(r.test_r2), render: (r: Bench) => formatNumber(Number(r.test_r2), 3) },
+          ...(rows.some((r) => r.test_accuracy != null)
+            ? [{ key: 'acc', header: 'Class accuracy', align: 'right' as const, sortValue: (r: Bench) => Number(r.test_accuracy), render: (r: Bench) => formatPercent(Number(r.test_accuracy), 1) }]
+            : []),
         ]
       : [
           { key: 'sd', header: 'CV ± sd', align: 'right' as const, hideOnMobile: true, render: (r: Bench) => `± ${formatNumber(Number(r.cv_accuracy_std) * 100, 2)}` },

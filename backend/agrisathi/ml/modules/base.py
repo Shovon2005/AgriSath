@@ -6,7 +6,7 @@ Avoids duplicated CV, evaluation, and artifact-saving logic across all 4 ML modu
 import time
 import json
 from pathlib import Path
-from typing import Dict, Any, List, Tuple, Callable
+from typing import Dict, Any, List, Optional, Tuple, Callable
 import joblib
 import numpy as np
 import pandas as pd
@@ -136,14 +136,32 @@ def benchmark_regression_models(
     test_size: float = 0.20,
     cv_folds: int = 5,
     random_state: int = 42,
+    strat_labels: Optional[pd.Series] = None,
+    to_class: Optional[Callable[[float], str]] = None,
+    select_by: str = "test",
 ) -> Tuple[Pipeline, Dict[str, Any], List[Dict[str, Any]]]:
     """
     Train and evaluate candidate regression pipelines using leakage-free split + K-Fold CV.
+
+    Optional arguments for ordinal / "regress-then-bin" tasks (soil status, irrigation need):
+      strat_labels: class labels used only to stratify the train/test split.
+      to_class:     maps a continuous prediction to a class; adds accuracy / macro-F1 /
+                    confusion matrix computed on the held-out test set.
+      select_by:    "test" (legacy: lowest test RMSE) or "cv" (lowest mean CV RMSE; the test
+                    set is then used only once, for reporting).
     Returns (best_pipeline, best_metrics, benchmark_rows).
     """
-    X_train, _, X_test, y_train, _, y_test = leakage_free_split(
-        X, y, test_size=test_size, stratify=False, random_state=random_state
-    )
+    if strat_labels is not None:
+        X_train, _, X_test, _, _, _ = leakage_free_split(
+            X, strat_labels, test_size=test_size, stratify=True, random_state=random_state
+        )
+        y_train, y_test = y.loc[X_train.index], y.loc[X_test.index]
+        y_test_cls_true = [to_class(v) for v in y_test] if to_class else None
+    else:
+        X_train, _, X_test, y_train, _, y_test = leakage_free_split(
+            X, y, test_size=test_size, stratify=False, random_state=random_state
+        )
+        y_test_cls_true = None
     feature_cols = list(X.columns)
     kf = KFold(n_splits=cv_folds, shuffle=True, random_state=random_state)
 
@@ -191,14 +209,31 @@ def benchmark_regression_models(
             "train_seconds": train_sec,
             "is_baseline": bool(spec.get("is_baseline", False)),
         }
+        cls_extra: Dict[str, Any] = {}
+        if to_class is not None:
+            y_pred_cls = [to_class(v) for v in y_pred]
+            cls_labels = sorted(set(y_test_cls_true))
+            row["test_accuracy"] = round(float(accuracy_score(y_test_cls_true, y_pred_cls)), 4)
+            row["test_f1_macro"] = round(float(f1_score(y_test_cls_true, y_pred_cls, average="macro", zero_division=0)), 4)
+            cls_extra = {
+                "accuracy": row["test_accuracy"],
+                "f1_macro": row["test_f1_macro"],
+                "classes": cls_labels,
+                "confusion_matrix": confusion_matrix(y_test_cls_true, y_pred_cls, labels=cls_labels).tolist(),
+                "y_test_class_sample": y_test_cls_true[:50],
+                "y_pred_class_sample": y_pred_cls[:50],
+            }
         benchmark_rows.append(row)
         trained_pipelines[name] = pipeline
 
-        effective_rmse = rmse if not spec.get("is_baseline", False) else rmse + 1e6
+        crit = row["cv_rmse_mean"] if select_by == "cv" else rmse
+        effective_rmse = crit if not spec.get("is_baseline", False) else crit + 1e6
         if effective_rmse < best_rmse:
             best_rmse = effective_rmse
             best_name = name
             best_report_full = {
+                **cls_extra,
+                "selection_criterion": "cv_rmse" if select_by == "cv" else "test_rmse",
                 "selected_model": name,
                 "hyperparameters": hyperparams,
                 "mae": mae,

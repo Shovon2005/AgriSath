@@ -7,7 +7,7 @@ from agrisathi.advisory.irrigation import calculate_irrigation_advisory, predict
 def test_irrigation_ml_benchmark():
     pipeline, metrics, benchmark = train_and_benchmark_irrigation(save_artifacts=False)
     assert metrics["module"] == "smart_irrigation"
-    assert len(benchmark) == 6
+    assert len(benchmark) == 8
     assert "not a physically validated" in metrics["target_definition"]
 
 

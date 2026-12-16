@@ -51,47 +51,65 @@ def load_raw_dataframe(csv_path: Path = None) -> pd.DataFrame:
     return df
 
 
-def derive_soil_fertility_target(df: pd.DataFrame) -> pd.Series:
-    """
-    Derive indicator-based soil nutrient/condition class ('Low', 'Moderate', 'Optimal')
-    strictly from available NPK, pH, organic matter, and soil moisture indicators.
-    """
-    def _classify_row(row: pd.Series) -> str:
-        score = 0
-        if 40 <= row["N"] <= 140:
-            score += 1
-        if 25 <= row["P"] <= 95:
-            score += 1
-        if 25 <= row["K"] <= 120:
-            score += 1
-        if 5.5 <= row["ph"] <= 7.5:
-            score += 1
-        if row["organic_matter"] >= 2.5:
-            score += 1
-        if row["soil_moisture"] >= 20.0:
-            score += 1
-        if score >= 5:
-            return "Optimal"
-        if score >= 3:
-            return "Moderate"
-        return "Low"
+SOIL_SCORE_MAX = 6
 
-    return df.apply(_classify_row, axis=1)
+
+def derive_soil_score(df: pd.DataFrame) -> pd.Series:
+    """
+    Soil nutrient-status checklist score (0-6): one point for each indicator inside
+    its agronomic range (N, P, K, pH, organic matter, soil moisture).
+    This is the continuous (ordinal) regression target for the soil module.
+    """
+    score = (
+        df["N"].between(40, 140).astype(int)
+        + df["P"].between(25, 95).astype(int)
+        + df["K"].between(25, 120).astype(int)
+        + df["ph"].between(5.5, 7.5).astype(int)
+        + (df["organic_matter"] >= 2.5).astype(int)
+        + (df["soil_moisture"] >= 20.0).astype(int)
+    )
+    return score.astype(float)
+
+
+def soil_score_to_status(score) -> str:
+    """Map a (possibly fractional) soil checklist score to Low / Moderate / Optimal."""
+    s = min(max(round(float(score)), 0), SOIL_SCORE_MAX)
+    if s >= 5:
+        return "Optimal"
+    if s >= 3:
+        return "Moderate"
+    return "Low"
+
+
+def derive_soil_fertility_target(df: pd.DataFrame) -> pd.Series:
+    """Soil nutrient status class ('Low', 'Moderate', 'Optimal') derived from the checklist score."""
+    return derive_soil_score(df).apply(soil_score_to_status)
+
+
+def irrigation_frequency_to_need(freq) -> str:
+    """Map (possibly fractional) irrigation frequency to Low / Moderate / High need."""
+    f = float(freq)
+    if f <= 2:
+        return "Low"
+    if f <= 4:
+        return "Moderate"
+    return "High"
 
 
 def derive_irrigation_need_target(df: pd.DataFrame) -> pd.Series:
-    """
-    Derive static-dataset irrigation need class ('Low', 'Moderate', 'High')
-    from recorded irrigation_frequency.
-    """
-    def _classify_freq(val: float) -> str:
-        if val <= 2:
-            return "Low"
-        if val <= 4:
-            return "Moderate"
-        return "High"
+    """Irrigation need class ('Low', 'Moderate', 'High') from recorded irrigation_frequency."""
+    return df["irrigation_frequency"].apply(irrigation_frequency_to_need)
 
-    return df["irrigation_frequency"].apply(_classify_freq)
+
+def load_regression_target(module: str, csv_path: Path = None) -> pd.Series:
+    """Continuous target for the regression formulation of the soil / irrigation modules."""
+    df = load_raw_dataframe(csv_path)
+    key = module.strip().lower()
+    if key == "soil":
+        return derive_soil_score(df)
+    if key == "irrigation":
+        return df["irrigation_frequency"].astype(float)
+    raise ValueError(f"No regression target for module '{module}'. Expected: soil, irrigation.")
 
 
 def load_module_dataset(

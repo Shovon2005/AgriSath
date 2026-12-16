@@ -3,11 +3,11 @@ import type { ExperimentsSummaryResponse } from '@/types/api';
 export type ModuleKey = 'soil' | 'crop' | 'irrigation' | 'fertilizer';
 type Experiments = ExperimentsSummaryResponse['experiments'];
 
-export const MODULE_META: Record<ModuleKey, { title: string; task: string; kind: 'classification' | 'regression' }> = {
-  soil: { title: 'Soil assessment', task: 'Fertility class (Low / Moderate / Optimal)', kind: 'classification' },
-  crop: { title: 'Crop recommendation', task: 'Crop label (multi-class)', kind: 'classification' },
-  irrigation: { title: 'Smart irrigation', task: 'Irrigation need (Low / Moderate / High)', kind: 'classification' },
-  fertilizer: { title: 'Fertilizer planning', task: 'Fertilizer usage regression (kg/ha)', kind: 'regression' },
+export const MODULE_META: Record<ModuleKey, { title: string; task: string; kind: 'classification' | 'regression'; unit: string; digits: number }> = {
+  soil: { title: 'Soil assessment', task: 'Soil checklist score (0-6) mapped to Low / Moderate / Optimal', kind: 'regression', unit: 'score pts', digits: 2 },
+  crop: { title: 'Crop recommendation', task: 'Crop label (multi-class)', kind: 'classification', unit: '', digits: 0 },
+  irrigation: { title: 'Smart irrigation', task: 'Irrigation frequency mapped to Low / Moderate / High need', kind: 'regression', unit: 'per period', digits: 2 },
+  fertilizer: { title: 'Fertilizer planning', task: 'Fertilizer usage regression (kg/ha)', kind: 'regression', unit: 'kg/ha', digits: 1 },
 };
 
 export interface Headline {

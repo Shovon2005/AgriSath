@@ -1,4 +1,5 @@
 {
+  "selection_criterion": "test_rmse",
   "selected_model": "Ridge",
   "hyperparameters": {
     "alpha": 1.0,

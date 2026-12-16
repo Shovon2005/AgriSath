@@ -34,8 +34,12 @@ export function ModuleReport({ module, exp }: { module: ModuleKey; exp: Experime
         {reg ? (
           <>
             <Stat label="Test R²" value={formatNumber(Number(m.r2), 3)} detail={`CV ${formatNumber(Number(m.cv_r2_mean), 3)}`} />
-            <Stat label="Test MAE" value={formatNumber(Number(m.mae), 1)} unit="kg/ha" />
-            <Stat label="Test RMSE" value={formatNumber(Number(m.rmse), 1)} unit="kg/ha" />
+            <Stat label="Test RMSE" value={formatNumber(Number(m.rmse), MODULE_META[module].digits)} unit={MODULE_META[module].unit} detail={`MAE ${formatNumber(Number(m.mae), MODULE_META[module].digits)}`} />
+            {m.accuracy != null ? (
+              <Stat label="Class accuracy" value={formatPercent(Number(m.accuracy), 1)} detail={`macro-F1 ${formatPercent(Number(m.f1_macro), 1)}`} />
+            ) : (
+              <Stat label="Test samples" value={String(m.test_samples)} />
+            )}
           </>
         ) : (
           <>

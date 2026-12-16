@@ -84,7 +84,7 @@ def run_all_experiments(
     ]:
         X_mod, y_mod = load_module_dataset(mod)
         sample_df = X_mod.iloc[[0]]
-        target_lbl = None if mod == "fertilizer" else str(y_mod.iloc[0])
+        target_lbl = None if (mod == "fertilizer" or "rmse" in metrics) else str(y_mod.iloc[0])
 
         shap_res = explain_module_shap(pipe, sample_df, module=mod, target_label=target_lbl, top_k=5, background_samples=50)
         lime_res = explain_module_lime(pipe, sample_df, module=mod, target_label=target_lbl, top_k=5, num_samples=300)

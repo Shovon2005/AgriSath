@@ -29,8 +29,10 @@ def export_paper_tables(summary: Dict[str, Any], tables_dir: Path) -> None:
     results_rows = []
     for mod_key, mod_data in modules.items():
         m = mod_data.get("metrics", {})
-        if mod_key == "fertilizer":
+        if "rmse" in m:
             score_str = f"MAE={m.get('mae', 0):.3f}, RMSE={m.get('rmse', 0):.3f}, R²={m.get('r2', 0):.3f}"
+            if "accuracy" in m:
+                score_str += f"; class Acc={m.get('accuracy', 0):.4f}, F1={m.get('f1_macro', 0):.4f}"
         else:
             score_str = f"Acc={m.get('accuracy', 0):.4f}, F1={m.get('f1_macro', 0):.4f}"
         results_rows.append({

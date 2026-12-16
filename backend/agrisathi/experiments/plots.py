@@ -27,7 +27,7 @@ def export_paper_plots(summary: Dict[str, Any], plots_dir: Path) -> None:
         if not bench:
             continue
         names = [b["model_name"] for b in bench]
-        is_reg = mod_key == "fertilizer"
+        is_reg = "test_rmse" in bench[0]
         metric_key = "test_rmse" if is_reg else "test_accuracy"
         ylabel = "Test RMSE (lower is better)" if is_reg else "Test Accuracy"
         vals = [float(b.get(metric_key, 0.0)) for b in bench]
@@ -49,7 +49,7 @@ def export_paper_plots(summary: Dict[str, Any], plots_dir: Path) -> None:
 
         # 2. Confusion matrix for classification modules
         m = mod_data.get("metrics", {})
-        if not is_reg and "confusion_matrix" in m:
+        if "confusion_matrix" in m:
             cm = np.asarray(m["confusion_matrix"], dtype=float)
             classes = m.get("classes", [])
             fig, ax = plt.subplots(figsize=(7 if len(classes) > 5 else 5, 6 if len(classes) > 5 else 4.5), dpi=150)
@@ -75,18 +75,18 @@ def export_paper_plots(summary: Dict[str, Any], plots_dir: Path) -> None:
             ax1.scatter(y_t, y_p, alpha=0.75, color="#2e7d32")
             lims = [min(y_t.min(), y_p.min()), max(y_t.max(), y_p.max())]
             ax1.plot(lims, lims, "k--", lw=1)
-            ax1.set_title("Fertilizer: Observed vs Predicted", fontsize=10, fontweight="bold")
-            ax1.set_xlabel("Observed (dataset units)")
-            ax1.set_ylabel("Predicted (dataset units)")
+            ax1.set_title(f"{mod_key.title()}: Observed vs Predicted", fontsize=10, fontweight="bold")
+            ax1.set_xlabel("Observed")
+            ax1.set_ylabel("Predicted")
 
             residuals = y_t - y_p
             ax2.scatter(y_p, residuals, alpha=0.75, color="#1565c0")
             ax2.axhline(0.0, color="black", linestyle="--", lw=1)
-            ax2.set_title("Fertilizer: Residual Plot", fontsize=10, fontweight="bold")
+            ax2.set_title(f"{mod_key.title()}: Residual Plot", fontsize=10, fontweight="bold")
             ax2.set_xlabel("Predicted")
             ax2.set_ylabel("Residual (Observed - Predicted)")
             fig.tight_layout()
-            fig.savefig(plots_dir / "fertilizer_observed_vs_predicted.png", bbox_inches="tight")
+            fig.savefig(plots_dir / f"{mod_key}_observed_vs_predicted.png", bbox_inches="tight")
             plt.close(fig)
 
     # 4. XAI Local Plots (SHAP & LIME)

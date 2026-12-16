@@ -17,7 +17,7 @@ from agrisathi.core.schemas import (
     canonical_water_source,
     safe_float as _safe_float,
 )
-from agrisathi.ml.dataset import IRRIGATION_FEATURE_NAMES
+from agrisathi.ml.dataset import IRRIGATION_FEATURE_NAMES, irrigation_frequency_to_need
 
 _IRRIGATION_MODEL_CACHE = None
 
@@ -49,16 +49,22 @@ def predict_irrigation_ml_need(farm_data: Dict[str, Any]) -> Dict[str, Any]:
         "crop_density": _safe_float(farm_data.get("crop_density"), 12.0),
     }
     df = pd.DataFrame([row], columns=IRRIGATION_FEATURE_NAMES)
-    pred = str(model.predict(df)[0])
-    conf: Optional[float] = None
-    if hasattr(model, "predict_proba"):
-        probs = model.predict_proba(df)[0]
-        conf = round(float(max(probs)), 4)
     model_step = model.named_steps.get("model") if hasattr(model, "named_steps") else model
+    if hasattr(model_step, "predict_proba"):  # legacy classifier artifact
+        pred = str(model.predict(df)[0])
+        probs = model.predict_proba(df)[0]
+        return {
+            "available": True,
+            "predicted_need": pred,
+            "confidence": round(float(max(probs)), 4),
+            "model_name": type(model_step).__name__,
+        }
+    freq = float(min(max(model.predict(df)[0], 1.0), 6.0))
     return {
         "available": True,
-        "predicted_need": pred,
-        "confidence": conf,
+        "predicted_need": irrigation_frequency_to_need(freq),
+        "predicted_frequency": round(freq, 2),
+        "confidence": None,
         "model_name": type(model_step).__name__,
     }
 
